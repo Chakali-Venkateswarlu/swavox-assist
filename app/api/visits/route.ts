@@ -10,12 +10,27 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  if (!body || !isLangCode(body.lang)) return Response.json({ error: "bad request" }, { status: 400 });
+  if (!body || !isLangCode(body.lang)) {
+    console.warn("visit rejected: bad request", body && { lang: body.lang });
+    return Response.json({ error: "bad request (language missing)" }, { status: 400 });
+  }
   const answers = cleanAnswers(body.answers);
-  if (!answers.problem?.text.trim()) return Response.json({ error: "problem is required" }, { status: 400 });
-  const summary = extractIntake(answers, await getLexicon(body.lang));
+  if (!answers.problem?.text.trim()) {
+    console.warn("visit rejected: no problem answer", Object.keys(body.answers ?? {}));
+    return Response.json({ error: "the patient's problem was not recorded" }, { status: 400 });
+  }
+  try {
+    return await saveVisit(body.lang, answers);
+  } catch (e) {
+    console.error("visit save failed:", e);
+    return Response.json({ error: `server could not save the visit (${(e as Error).message})` }, { status: 500 });
+  }
+}
+
+async function saveVisit(lang: string, answers: ReturnType<typeof cleanAnswers>) {
+  const summary = extractIntake(answers, await getLexicon(lang));
   const visit = await createVisit({
-    lang: body.lang,
+    lang,
     answers,
     summary,
     alert: { active: summary.dangerSigns.length > 0 },

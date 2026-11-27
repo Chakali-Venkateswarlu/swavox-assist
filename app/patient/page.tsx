@@ -36,6 +36,7 @@ export default function PatientKiosk() {
   const [subtitle, setSubtitle] = useState("");
   const [noVoice, setNoVoice] = useState(false);
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [busy, setBusy] = useState(false);
   const spokenFor = useRef("");
 
@@ -159,15 +160,26 @@ export default function PatientKiosk() {
   }
 
   async function submit() {
+    if (busy) return;
     setBusy(true);
-    const res = await fetch("/api/visits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lang, answers: Object.fromEntries(Object.entries(answers).map(([k, a]) => [k, { text: a!.text, confidence: a!.confidence }])) }),
-    });
-    setBusy(false);
-    if (!res.ok) return setError("Could not save. Please call the nurse.");
-    setStep({ name: "token", visit: await res.json() });
+    setSaveError("");
+    try {
+      const res = await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang, answers: Object.fromEntries(Object.entries(answers).map(([k, a]) => [k, { text: a!.text, confidence: a!.confidence }])) }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`${res.status}: ${body.error ?? res.statusText}`);
+      setStep({ name: "token", visit: body as Visit });
+    } catch (e) {
+      // Keep the answers so the nurse can simply try again.
+      const reason = e instanceof TypeError ? "the server could not be reached" : (e as Error).message;
+      console.error("Saving the visit failed:", e);
+      setSaveError(reason);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function restart() {
@@ -177,6 +189,7 @@ export default function PatientKiosk() {
     setAnswers({});
     setInterim("");
     setError("");
+    setSaveError("");
     setSubtitle("");
     spokenFor.current = "";
     setStep({ name: "lang" });
@@ -272,6 +285,15 @@ export default function PatientKiosk() {
             </section>
           )}
 
+          {saveError && step.name === "readback" && (
+            <div className="flex w-full flex-col items-center gap-2 rounded-xl bg-red-100 px-4 py-3 text-red-800">
+              <p className="font-semibold">Could not save. Please call the nurse.</p>
+              <p className="text-sm">Reason: {saveError}</p>
+              <button onClick={submit} disabled={busy} className="rounded-lg bg-red-700 px-5 py-2 text-lg font-semibold text-white disabled:opacity-50">
+                {busy ? "Saving…" : "↻ Try again"}
+              </button>
+            </div>
+          )}
           {error && <p className="rounded-lg bg-red-100 px-3 py-2 text-red-800">{error}</p>}
           <NoVoiceNote show={noVoice} language={locale.meta.englishName} />
         </>
