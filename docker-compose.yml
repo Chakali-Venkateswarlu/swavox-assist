@@ -4,10 +4,9 @@ services:
     image: swavox-assist
     ports:
       - "3000:3000"
-    # Optional keys go in a .env file (see .env.example). The app runs fine without one.
-    env_file:
-      - path: .env
-        required: false
+    # No keys needed. Optional settings are read from your shell or a .env file if present.
+    environment:
+      - DEMO_DOCTOR_PIN=${DEMO_DOCTOR_PIN:-1234}
     volumes:
       - swavox-data:/app/data
     restart: unless-stopped
