@@ -24,30 +24,59 @@ export default function RecordClips() {
     voiceFor(lang).then((v) => setHasVoice(!!v));
   }, [lang]);
 
+  async function upload(key: string, blob: Blob) {
+    try {
+      if (blob.size === 0) throw new Error("Nothing was recorded (0 bytes). Check that the right microphone is selected in Chrome.");
+      const form = new FormData();
+      form.append("lang", lang);
+      form.append("key", key);
+      form.append("file", blob, `${key}.webm`);
+      const res = await fetch("/api/clips", { method: "POST", body: form });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(`Saving failed (${res.status}): ${body.error ?? res.statusText}`);
+      }
+      setHave(await refreshClips(lang));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Saving failed.");
+    } finally {
+      setRecording(null);
+    }
+  }
+
   async function start(key: string) {
     setError("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chunks: Blob[] = [];
-      const r = new MediaRecorder(stream);
-      r.ondataavailable = (e) => chunks.push(e.data);
-      r.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const form = new FormData();
-        form.append("lang", lang);
-        form.append("key", key);
-        form.append("file", new Blob(chunks, { type: r.mimeType }), `${key}.webm`);
-        const res = await fetch("/api/clips", { method: "POST", body: form });
-        if (!res.ok) setError((await res.json()).error ?? "Upload failed");
-        setHave(await refreshClips(lang));
-        setRecording(null);
-      };
-      rec.current = r;
-      r.start();
-      setRecording(key);
-    } catch {
-      setError("Microphone not available.");
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setError(`The microphone is blocked on ${location.origin}. Open http://localhost:3000/record on the computer running the app (browsers only allow the mic on localhost or HTTPS).`);
+      return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      setError("This browser cannot record audio. Use Chrome or Edge.");
+      return;
+    }
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : "";
+      setError(
+        name === "NotAllowedError" ? "Microphone permission was denied. Click the lock/mic icon in the address bar, allow the microphone, then reload." :
+        name === "NotFoundError" ? "No microphone found. Plug one in or check your system sound settings." :
+        name === "NotReadableError" ? "The microphone is busy in another app (Zoom, Meet…). Close it and try again." :
+        `Microphone error: ${name || String(e)}`,
+      );
+      return;
+    }
+    const chunks: Blob[] = [];
+    const r = new MediaRecorder(stream);
+    r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    r.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      upload(key, new Blob(chunks, { type: r.mimeType || "audio/webm" }));
+    };
+    rec.current = r;
+    r.start();
+    setRecording(key);
   }
 
   const clips = locale?.clips ?? [];

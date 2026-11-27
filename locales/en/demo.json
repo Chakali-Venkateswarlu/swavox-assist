@@ -1,1 +1,11 @@
-{ "patient": { "problem": "I have had chest pain for two days. I take BP tablets.", "duration": "two days", "medicines": "I take BP tablets", "allergies": "No allergies" } }
+{
+  "patient": {
+    "problem": "I have had chest pain for two days. I take BP tablets.",
+    "duration": "two days",
+    "medicines": "I take BP tablets",
+    "allergies": "No allergies",
+    "fu.chest.spread": "Yes, it goes to my left arm",
+    "fu.chest.sweat": "No"
+  },
+  "followUpDefault": "No"
+}

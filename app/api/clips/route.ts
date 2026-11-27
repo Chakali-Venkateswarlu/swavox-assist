@@ -13,6 +13,7 @@ export async function GET(req: Request) {
 const uploadsAllowed = () => process.env.NODE_ENV !== "production" || process.env.ALLOW_CLIP_UPLOAD === "1";
 
 export async function POST(req: Request) {
+  console.log("clip upload request");
   if (!uploadsAllowed()) return Response.json({ error: "Recording clips is only enabled in development (npm run dev)." }, { status: 403 });
   const form = await req.formData();
   const lang = String(form.get("lang") ?? "");
@@ -25,5 +26,6 @@ export async function POST(req: Request) {
   // One file per key: remove older recordings of this key in any format.
   for (const f of await fs.readdir(dir)) if (f.startsWith(`${key}.`) && EXT_TYPES[f.slice(key.length + 1)]) await fs.unlink(path.join(dir, f));
   await fs.writeFile(path.join(dir, `${key}.webm`), Buffer.from(await file.arrayBuffer()));
+  console.log(`clip saved: ${lang}/${key}.webm (${file.size} bytes)`);
   return Response.json({ ok: true });
 }

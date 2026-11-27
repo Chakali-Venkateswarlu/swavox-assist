@@ -1,0 +1,26 @@
+{
+  "_note": "Problem-specific yes/no questions. 'for' must match a symptom 'en' in lexicon.json.",
+  "yes": ["yes", "yeah", "yep", "it does", "i do", "there is", "there are", "sometimes", "a little", "i did"],
+  "no": ["no", "not", "don't", "doesn't", "didn't", "never", "nope"],
+  "unsure": ["don't know", "not sure", "can't say", "cannot say"],
+  "questions": [
+    { "id": "chest.spread", "for": "chest pain", "ask": "Does the pain spread to your arm, jaw or back?", "en": "Pain spreads to arm, jaw or back?", "alertIfYes": "chest pain spreading to arm/jaw/back" },
+    { "id": "chest.sweat", "for": "chest pain", "ask": "Do you sweat when the pain comes?", "en": "Sweating with the pain?", "alertIfYes": "chest pain with sweating" },
+    { "id": "breath.rest", "for": "breathlessness", "ask": "Are you breathless even when resting?", "en": "Breathless even at rest?", "alertIfYes": "breathless at rest" },
+    { "id": "breath.swelling", "for": "breathlessness", "ask": "Are your legs swollen?", "en": "Leg swelling?" },
+    { "id": "fever.chills", "for": "fever", "ask": "Do you get chills or shivering with the fever?", "en": "Chills or shivering?" },
+    { "id": "fever.rash", "for": "fever", "ask": "Do you have a rash or red spots on your body?", "en": "Rash or red spots on the body?" },
+    { "id": "head.sudden", "for": "headache", "ask": "Did the headache start suddenly and very severely?", "en": "Sudden, very severe onset?", "alertIfYes": "sudden severe headache" },
+    { "id": "head.vision", "for": "headache", "ask": "Is your vision blurred, or are you vomiting?", "en": "Blurred vision or vomiting?" },
+    { "id": "cough.phlegm", "for": "cough", "ask": "Do you cough up phlegm?", "en": "Phlegm with the cough?" },
+    { "id": "cough.blood", "for": "cough", "ask": "Is there blood in the phlegm?", "en": "Blood in the phlegm?", "alertIfYes": "coughing blood" },
+    { "id": "stomach.food", "for": "stomach pain", "ask": "Is the pain worse after eating?", "en": "Worse after eating?" },
+    { "id": "stomach.stool", "for": "stomach pain", "ask": "Is your stool black or bloody?", "en": "Black or bloody stool?", "alertIfYes": "black or bloody stool" },
+    { "id": "vomit.blood", "for": "vomiting", "ask": "Is there blood in the vomit?", "en": "Blood in the vomit?", "alertIfYes": "blood in vomit" },
+    { "id": "vomit.water", "for": "vomiting", "ask": "Do you vomit even water?", "en": "Vomits even water?" },
+    { "id": "loose.blood", "for": "loose motions", "ask": "Is there blood in the stool?", "en": "Blood in the stool?", "alertIfYes": "blood in stool" },
+    { "id": "loose.urine", "for": "loose motions", "ask": "Are you passing less urine than usual?", "en": "Passing less urine?" },
+    { "id": "dizzy.fall", "for": "dizziness", "ask": "Did you fall down because of the dizziness?", "en": "Fell down from the dizziness?", "alertIfYes": "fall with dizziness" },
+    { "id": "weak.oneSide", "for": "weakness", "ask": "Is one arm or leg weaker than the other?", "en": "One arm or leg weaker than the other?", "alertIfYes": "one-sided weakness" }
+  ]
+}

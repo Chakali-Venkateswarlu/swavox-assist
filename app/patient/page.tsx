@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listen, listenErrorMessage, recognitionSupported, speak, stopSpeaking, type Listening } from "@/lib/client/voice";
 import { numberSegs, type Seg } from "@/lib/rx";
-import type { AnswerKey, LocaleMeta, Summary, Visit } from "@/lib/types";
+import type { AnswerKey, CoreKey, LocaleMeta, Summary, Visit } from "@/lib/types";
 import { MicButton, NoVoiceNote, SafetyNote, TickCross, useLocale } from "@/components/ui";
 
 type Heard = { text: string; confidence?: number; audioUrl?: string };
@@ -15,13 +15,13 @@ type Step =
   | { name: "readback" }
   | { name: "token"; visit: Visit };
 
-const ASK_PROMPT: Record<AnswerKey, string> = {
+const ASK_PROMPT: Record<CoreKey, string> = {
   problem: "askProblem",
   duration: "askDuration",
   medicines: "askMedicines",
   allergies: "askAllergies",
 };
-const ORDER: AnswerKey[] = ["problem", "duration", "medicines", "allergies"];
+const isFollowUp = (k: AnswerKey): k is `fu.${string}` => k.startsWith("fu.");
 
 export default function PatientKiosk() {
   const router = useRouter();
@@ -58,6 +58,17 @@ export default function PatientKiosk() {
     [locale, say],
   );
 
+  // Core questions come from prompts.json; problem-specific ones from followups.json.
+  const askQuestion = useCallback(
+    (key: AnswerKey) => {
+      if (!locale) return;
+      if (!isFollowUp(key)) return prompt(ASK_PROMPT[key]);
+      const q = locale.followUps.find((f) => `fu.${f.id}` === key);
+      if (q) say([{ text: q.ask, lang: locale.meta.code, clip: key }]);
+    },
+    [locale, prompt, say],
+  );
+
   // Speak the prompt for each step once, when the step starts.
   const stepId = step.name === "ask" ? `ask:${step.key}` : step.name;
   useEffect(() => {
@@ -65,10 +76,11 @@ export default function PatientKiosk() {
     spokenFor.current = stepId;
     if (step.name === "consent") prompt("consent");
     if (step.name === "declined") prompt("consentDeclined");
-    if (step.name === "ask") prompt(ASK_PROMPT[step.key]);
+    if (step.name === "ask") askQuestion(step.key);
     if (step.name === "readback") {
       const L = locale.meta.code;
-      const said = ORDER.filter((k) => answers[k]).map<Seg>((k) => ({ text: answers[k]!.text, lang: L, audioUrl: answers[k]!.audioUrl }));
+      // Object keys keep insertion order, which is the order the questions were asked.
+      const said = (Object.keys(answers) as AnswerKey[]).map<Seg>((k) => ({ text: answers[k]!.text, lang: L, audioUrl: answers[k]!.audioUrl }));
       say([
         { text: locale.prompts.speech.readbackIntro, lang: L, clip: "p.readbackIntro" },
         ...said,
@@ -83,7 +95,7 @@ export default function PatientKiosk() {
         { text: locale.prompts.speech.thanksAfter, lang: L, clip: "p.thanksAfter" },
       ]);
     }
-  }, [stepId, step, locale, answers, prompt, say]);
+  }, [stepId, step, locale, answers, prompt, askQuestion, say]);
 
   // While waiting for the doctor, poll; open the prescription as soon as it is signed.
   useEffect(() => {
@@ -111,7 +123,7 @@ export default function PatientKiosk() {
         body: JSON.stringify({ lang, answers: next }),
       }).then((r) => r.json());
       setBusy(false);
-      remaining = s.missing.slice(0, 5);
+      remaining = s.missing.slice(0, 6);
     }
     if (remaining.length) setStep({ name: "ask", key: remaining[0], queue: remaining.slice(1) });
     else setStep({ name: "readback" });
@@ -139,7 +151,11 @@ export default function PatientKiosk() {
 
   function onDemoAnswer() {
     if (step.name !== "ask" || !locale) return;
-    afterAnswer(step.key, { text: locale.demo.patient[step.key] }, step.queue);
+    afterAnswer(step.key, { text: demoAnswer(step.key) }, step.queue);
+  }
+
+  function demoAnswer(key: AnswerKey): string {
+    return locale?.demo.patient[key] ?? locale?.demo.followUpDefault ?? "";
   }
 
   async function submit() {
@@ -147,7 +163,7 @@ export default function PatientKiosk() {
     const res = await fetch("/api/visits", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lang, answers: Object.fromEntries(ORDER.filter((k) => answers[k]).map((k) => [k, { text: answers[k]!.text, confidence: answers[k]!.confidence }])) }),
+      body: JSON.stringify({ lang, answers: Object.fromEntries(Object.entries(answers).map(([k, a]) => [k, { text: a!.text, confidence: a!.confidence }])) }),
     });
     setBusy(false);
     if (!res.ok) return setError("Could not save. Please call the nurse.");
@@ -221,7 +237,7 @@ export default function PatientKiosk() {
               {interim && <p className="rounded-xl bg-slate-100 px-4 py-3 text-2xl">{interim}</p>}
               {demo && (
                 <button onClick={onDemoAnswer} disabled={busy} className="rounded-xl border-2 border-dashed border-teal-700 px-4 py-3 text-teal-800">
-                  ▶ Demo answer: “{locale.demo.patient[step.key]}”
+                  ▶ Demo answer: “{demoAnswer(step.key)}”
                 </button>
               )}
             </section>
@@ -230,8 +246,8 @@ export default function PatientKiosk() {
           {step.name === "readback" && (
             <section className="flex w-full flex-col items-center gap-5">
               <ul className="w-full space-y-2">
-                {ORDER.filter((k) => answers[k]).map((k) => (
-                  <li key={k} className="rounded-xl bg-slate-100 px-4 py-3 text-2xl">{answers[k]!.text}</li>
+                {Object.entries(answers).map(([k, a]) => (
+                  <li key={k} className="rounded-xl bg-slate-100 px-4 py-3 text-2xl">{a!.text}</li>
                 ))}
               </ul>
               <TickCross

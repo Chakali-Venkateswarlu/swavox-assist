@@ -1,4 +1,6 @@
-export type AnswerKey = "problem" | "duration" | "medicines" | "allergies";
+export type CoreKey = "problem" | "duration" | "medicines" | "allergies";
+/** Core questions, plus problem-specific follow-ups keyed "fu.<question id>". */
+export type AnswerKey = CoreKey | `fu.${string}`;
 
 export interface Answer {
   text: string;
@@ -18,9 +20,20 @@ export interface Summary {
   medicines: { status: ListStatus; items: Match[] };
   allergies: { status: ListStatus; items: Match[] };
   dangerSigns: Match[];
+  /** Answers to problem-specific follow-up questions (absent on older visits). */
+  followUps?: FollowUpAnswer[];
   /** Follow-up questions still needed, in the order they should be asked. */
   missing: AnswerKey[];
   englishSummary: string;
+}
+
+export interface FollowUpAnswer {
+  id: string;
+  /** The question in English, for the doctor. */
+  question: string;
+  answer: "yes" | "no" | "unclear";
+  /** The patient's own words. */
+  words: string;
 }
 
 export type TimeOfDay = "morning" | "afternoon" | "night";
@@ -95,5 +108,7 @@ export interface ClientLocale {
   meta: LocaleMeta;
   prompts: { speech: Record<string, string>; ui: Record<string, string> };
   rx: RxPhrases;
-  demo: { patient: Record<AnswerKey, string> };
+  demo: { patient: Partial<Record<AnswerKey, string>>; followUpDefault?: string };
+  /** Problem-specific follow-up questions as spoken to the patient. */
+  followUps: { id: string; ask: string }[];
 }

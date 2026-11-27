@@ -106,7 +106,7 @@ export function buildRxSegments(note: Note, lang: string, rx: RxPhrases): Seg[] 
 }
 
 /** Every fixed phrase a team member can record, so Telugu plays on PCs with no Telugu voice. */
-export function clipList(speech: Record<string, string>, rx: RxPhrases): { key: string; text: string }[] {
+export function clipList(speech: Record<string, string>, rx: RxPhrases, followUps: { id: string; ask: string }[] = []): { key: string; text: string }[] {
   const out = Object.entries(speech).map(([k, text]) => ({ key: `p.${k}`, text }));
   out.push({ key: "rx.intro", text: rx.intro });
   for (const [k, t] of Object.entries(rx.dose)) out.push({ key: `rx.dose.${k}`, text: t });
@@ -114,5 +114,7 @@ export function clipList(speech: Record<string, string>, rx: RxPhrases): { key: 
   for (const [k, t] of Object.entries(rx.food)) out.push({ key: `rx.food.${k}`, text: t });
   for (const k of ["daysSuffix", "take", "tests", "followUpSuffix"] as const) out.push({ key: `rx.${k}`, text: rx[k] });
   for (const [k, t] of Object.entries(rx.numbers)) out.push({ key: `num.${k}`, text: t });
+  // Last, so adding questions never shifts the order of clips already recorded.
+  for (const q of followUps) out.push({ key: `fu.${q.id}`, text: q.ask });
   return out.filter((c) => c.text.trim() && c.text.trim() !== ".");
 }

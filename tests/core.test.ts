@@ -107,3 +107,45 @@ test("Signature: any one-character change breaks the hash", () => {
   assert.notEqual(h, signedContentHash(v, tampered, sig));
   assert.equal(stableStringify({ b: 1, a: [2, { d: 3, c: 4 }] }), '{"a":[2,{"c":4,"d":3}],"b":1}');
 });
+
+// --- Problem-specific follow-up questions ---
+const lexFu = (l: string) => ({ ...lex(l), followUps: JSON.parse(readFileSync(`locales/${l}/followups.json`, "utf8")) });
+
+test("Follow-ups: questions depend on the problem", () => {
+  const chest = extractIntake({ problem: { text: "రెండు రోజుల నుండి ఛాతీ లో నొప్పి, బీపీ మాత్రలు వాడుతున్నాను" } }, lexFu("te"));
+  assert.deepEqual(chest.missing, ["fu.chest.spread", "fu.chest.sweat", "allergies"]);
+  const fever = extractIntake({ problem: { text: "మూడు రోజుల నుండి జ్వరం" } }, lexFu("te"));
+  assert.deepEqual(fever.missing, ["fu.fever.chills", "fu.fever.rash", "medicines", "allergies"]);
+  const cold = extractIntake({ problem: { text: "జలుబు" } }, lexFu("te"));
+  assert.deepEqual(cold.missing, ["duration", "medicines", "allergies"]); // no extra questions for a cold
+});
+
+test("Follow-ups: at most 3, red flags first, each problem gets a turn", () => {
+  const s = extractIntake({ problem: { text: "fever and cough and headache" } }, lexFu("en"));
+  assert.deepEqual(s.missing, ["duration", "fu.fever.chills", "fu.head.sudden", "fu.cough.blood", "medicines", "allergies"]);
+});
+
+test("Follow-ups: yes / no / unclear, alert on a red-flag yes, shown in the summary", () => {
+  const s = extractIntake(
+    {
+      problem: { text: "రెండు రోజుల నుండి దగ్గు" },
+      "fu.cough.phlegm": { text: "లేదు" },
+      "fu.cough.blood": { text: "అవును, కొంచెం రక్తం కనిపిస్తోంది" },
+    },
+    lexFu("te"),
+  );
+  assert.deepEqual(s.followUps?.map((f) => [f.id, f.answer]), [["cough.blood", "yes"], ["cough.phlegm", "no"]]);
+  assert.ok(s.dangerSigns.some((d) => d.en === "coughing blood"));
+  assert.match(s.englishSummary, /Blood in the phlegm\? Yes\./);
+  const unsure = extractIntake({ problem: { text: "दो दिन से खाँसी" }, "fu.cough.blood": { text: "पता नहीं" } }, lexFu("hi"));
+  assert.equal(unsure.followUps?.[0]?.answer, "unclear"); // "don't know" is never read as "no"
+  assert.equal(unsure.dangerSigns.length, 0);
+});
+
+test("Follow-ups: every question belongs to a known symptom in the same language", () => {
+  for (const l of ["te", "hi", "en"]) {
+    const L = lexFu(l);
+    const symptoms = new Set(L.symptoms.map((s: { en: string }) => s.en));
+    for (const q of L.followUps.questions) assert.ok(symptoms.has(q.for), `${l}: ${q.id} is for unknown symptom "${q.for}"`);
+  }
+});

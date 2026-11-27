@@ -1,0 +1,26 @@
+{
+  "_note": "Problem-specific yes/no questions. 'for' must match a symptom 'en' in lexicon.json. Needs native-speaker review.",
+  "yes": ["हाँ", "हां", "जी हाँ", "है", "हैं", "होता", "होती", "हो रहा", "हो रही", "आता", "आती", "आ रहा", "आ रही", "दिखता", "दिखती", "लगता", "लगती", "गिर गया", "गिर गई", "haan", "yes"],
+  "no": ["नहीं", "नही", "nahi", "nahin", "no"],
+  "unsure": ["पता नहीं", "मालूम नहीं", "याद नहीं", "pata nahi"],
+  "questions": [
+    { "id": "chest.spread", "for": "chest pain", "ask": "क्या दर्द बाएँ हाथ, जबड़े या पीठ तक जाता है?", "en": "Pain spreads to arm, jaw or back?", "alertIfYes": "chest pain spreading to arm/jaw/back" },
+    { "id": "chest.sweat", "for": "chest pain", "ask": "क्या दर्द के साथ पसीना आता है?", "en": "Sweating with the pain?", "alertIfYes": "chest pain with sweating" },
+    { "id": "breath.rest", "for": "breathlessness", "ask": "क्या आराम करते समय भी साँस फूलती है?", "en": "Breathless even at rest?", "alertIfYes": "breathless at rest" },
+    { "id": "breath.swelling", "for": "breathlessness", "ask": "क्या पैरों में सूजन है?", "en": "Leg swelling?" },
+    { "id": "fever.chills", "for": "fever", "ask": "क्या बुखार के साथ ठंड लगकर कंपकंपी होती है?", "en": "Chills or shivering?" },
+    { "id": "fever.rash", "for": "fever", "ask": "क्या शरीर पर दाने या लाल चकत्ते हैं?", "en": "Rash or red spots on the body?" },
+    { "id": "head.sudden", "for": "headache", "ask": "क्या सिरदर्द अचानक और बहुत तेज़ शुरू हुआ?", "en": "Sudden, very severe onset?", "alertIfYes": "sudden severe headache" },
+    { "id": "head.vision", "for": "headache", "ask": "क्या धुंधला दिखता है या उल्टी होती है?", "en": "Blurred vision or vomiting?" },
+    { "id": "cough.phlegm", "for": "cough", "ask": "क्या खाँसी में बलगम आता है?", "en": "Phlegm with the cough?" },
+    { "id": "cough.blood", "for": "cough", "ask": "क्या बलगम में खून दिखता है?", "en": "Blood in the phlegm?", "alertIfYes": "coughing blood" },
+    { "id": "stomach.food", "for": "stomach pain", "ask": "क्या खाना खाने के बाद दर्द बढ़ता है?", "en": "Worse after eating?" },
+    { "id": "stomach.stool", "for": "stomach pain", "ask": "क्या मल काला या खून के साथ आता है?", "en": "Black or bloody stool?", "alertIfYes": "black or bloody stool" },
+    { "id": "vomit.blood", "for": "vomiting", "ask": "क्या उल्टी में खून दिखता है?", "en": "Blood in the vomit?", "alertIfYes": "blood in vomit" },
+    { "id": "vomit.water", "for": "vomiting", "ask": "क्या पानी पीने पर भी उल्टी हो जाती है?", "en": "Vomits even water?" },
+    { "id": "loose.blood", "for": "loose motions", "ask": "क्या दस्त में खून आता है?", "en": "Blood in the stool?", "alertIfYes": "blood in stool" },
+    { "id": "loose.urine", "for": "loose motions", "ask": "क्या पेशाब कम हो रहा है?", "en": "Passing less urine?" },
+    { "id": "dizzy.fall", "for": "dizziness", "ask": "क्या चक्कर आकर आप गिर गए?", "en": "Fell down from the dizziness?", "alertIfYes": "fall with dizziness" },
+    { "id": "weak.oneSide", "for": "weakness", "ask": "क्या एक तरफ़ का हाथ या पैर कमज़ोर लगता है?", "en": "One arm or leg weaker than the other?", "alertIfYes": "one-sided weakness" }
+  ]
+}

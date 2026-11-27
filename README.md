@@ -21,7 +21,7 @@ Without Docker: `npm install && npm run dev`.
 | # | Who | What happens |
 |---|---|---|
 | 1 | Patient (kiosk) | Picks a language and gives consent with a big ✓. Taps one big mic button and speaks: *"రెండు రోజుల నుండి ఛాతీ లో నొప్పి, బీపీ మాత్రలు వాడుతున్నాను"* (chest pain for two days, I take BP tablets). |
-| 2 | SwaVox | Asks by voice only for what is missing: since when, current medicines, allergies. Plays the patient's own words back and asks "Is this correct?" The patient answers ✓ or ✗. |
+| 2 | SwaVox | Asks by voice only for what is missing: since when, current medicines, allergies. It also asks up to 3 **questions specific to the problem**, for example for chest pain: "Does the pain spread to your arm, jaw or back?" A "yes" to a red-flag question raises the doctor's alert. Then it plays the patient's own words back and asks "Is this correct?" The patient answers ✓ or ✗. |
 | 3 | Doctor | Sees the queue. A **red danger-sign alert** shows the patient's exact words. The English summary reads, for example: *"Chest pain for 2 days. Current medicines: BP tablets. Allergies: none reported."* |
 | 4 | Doctor | Dictates the prescription in English, checks the fields and what the patient will hear, then **signs with a PIN**. The note becomes read-only and gets a SHA-256 hash. |
 | 5 | Patient | The kiosk switches to the prescription: big medicine cards (☀️ 🌤️ 🌙, before or after food, days) and a ▶ button that **speaks it in Telugu**. |
@@ -59,6 +59,7 @@ Copy `locales/hi/` to `locales/<code>/`, for example `ta` for Tamil, and transla
 - `prompts.json`: everything the app says and shows
 - `lexicon.json`: symptom, danger-sign, medicine, number and duration words
 - `rx.json`: the prescription phrases
+- `followups.json`: yes/no questions for each problem (optional)
 - `demo.json`: the scripted demo answers
 
 The new language appears on the kiosk automatically.

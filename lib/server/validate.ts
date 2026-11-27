@@ -1,6 +1,7 @@
-import type { Answer, AnswerKey, Note, RxItem, TimeOfDay } from "../types";
+import type { Answer, AnswerKey, CoreKey, Note, RxItem, TimeOfDay } from "../types";
 
-const KEYS: AnswerKey[] = ["problem", "duration", "medicines", "allergies"];
+const KEYS: CoreKey[] = ["problem", "duration", "medicines", "allergies"];
+const FOLLOW_UP_KEY = /^fu\.[a-z0-9]+(\.[a-zA-Z0-9]+){0,2}$/;
 const TIMES: TimeOfDay[] = ["morning", "afternoon", "night"];
 const str = (x: unknown, max = 500) => (typeof x === "string" ? x.slice(0, max) : "");
 const intOrNull = (x: unknown) => (Number.isInteger(x) && (x as number) > 0 && (x as number) < 1000 ? (x as number) : null);
@@ -8,7 +9,8 @@ const intOrNull = (x: unknown) => (Number.isInteger(x) && (x as number) > 0 && (
 export function cleanAnswers(x: unknown): Partial<Record<AnswerKey, Answer>> {
   const out: Partial<Record<AnswerKey, Answer>> = {};
   if (!x || typeof x !== "object") return out;
-  for (const k of KEYS) {
+  const keys: AnswerKey[] = [...KEYS, ...Object.keys(x).filter((k): k is AnswerKey => FOLLOW_UP_KEY.test(k)).slice(0, 8)];
+  for (const k of keys) {
     const a = (x as Record<string, unknown>)[k] as { text?: unknown; confidence?: unknown } | undefined;
     if (a && typeof a.text === "string") {
       out[k] = { text: str(a.text, 2000), confidence: typeof a.confidence === "number" ? a.confidence : undefined };

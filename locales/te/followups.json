@@ -1,0 +1,27 @@
+{
+  "_note": "Problem-specific yes/no questions. 'for' must match a symptom 'en' in lexicon.json. 'en' is what the doctor reads. 'alertIfYes' raises the doctor's danger alert when the patient says yes (alert only, never advice). Needs native-speaker review.",
+  "yes": ["అవును", "ఔను", "అవునండి", "ఉంది", "ఉందండి", "ఉన్నాయి", "వస్తోంది", "వస్తుంది", "వస్తున్నాయి", "పడుతోంది", "పడుతున్నాయి", "కనిపిస్తోంది", "అవుతోంది", "అవుతుంది", "అవుతున్నాయి", "పాకుతోంది", "పడిపోయాను", "వాచాయి", "avunu", "undi", "yes"],
+  "no": ["లేదు", "లేవు", "లేదండి", "లేవండి", "కాదు", "ledu", "levu", "no"],
+  "unsure": ["తెలియదు", "తెలీదు", "గుర్తు లేదు", "teliyadu"],
+  "questions": [
+    { "id": "chest.spread", "for": "chest pain", "ask": "నొప్పి ఎడమ చేతికి, దవడకు లేదా వీపుకు పాకుతోందా?", "en": "Pain spreads to arm, jaw or back?", "alertIfYes": "chest pain spreading to arm/jaw/back" },
+    { "id": "chest.sweat", "for": "chest pain", "ask": "నొప్పితో పాటు చెమటలు పడుతున్నాయా?", "en": "Sweating with the pain?", "alertIfYes": "chest pain with sweating" },
+    { "id": "breath.rest", "for": "breathlessness", "ask": "కూర్చుని ఉన్నప్పుడు కూడా ఆయాసం వస్తోందా?", "en": "Breathless even at rest?", "alertIfYes": "breathless at rest" },
+    { "id": "breath.swelling", "for": "breathlessness", "ask": "కాళ్ళు వాచాయా?", "en": "Leg swelling?" },
+    { "id": "fever.chills", "for": "fever", "ask": "జ్వరంతో పాటు చలి, వణుకు వస్తోందా?", "en": "Chills or shivering?" },
+    { "id": "fever.rash", "for": "fever", "ask": "ఒంటి మీద దద్దుర్లు గానీ ఎర్రటి మచ్చలు గానీ ఉన్నాయా?", "en": "Rash or red spots on the body?" },
+    { "id": "head.sudden", "for": "headache", "ask": "తల నొప్పి ఒక్కసారిగా, చాలా ఎక్కువగా వచ్చిందా?", "en": "Sudden, very severe onset?", "alertIfYes": "sudden severe headache" },
+    { "id": "head.vision", "for": "headache", "ask": "కళ్ళు మసకబారుతున్నాయా, లేక వాంతులు అవుతున్నాయా?", "en": "Blurred vision or vomiting?" },
+    { "id": "cough.phlegm", "for": "cough", "ask": "దగ్గుతో కఫం పడుతోందా?", "en": "Phlegm with the cough?" },
+    { "id": "cough.blood", "for": "cough", "ask": "కఫంలో రక్తం కనిపిస్తోందా?", "en": "Blood in the phlegm?", "alertIfYes": "coughing blood" },
+    { "id": "stomach.food", "for": "stomach pain", "ask": "తిన్న తర్వాత నొప్పి ఎక్కువ అవుతుందా?", "en": "Worse after eating?" },
+    { "id": "stomach.stool", "for": "stomach pain", "ask": "మలం నల్లగా గానీ, రక్తంతో గానీ వస్తోందా?", "en": "Black or bloody stool?", "alertIfYes": "black or bloody stool" },
+    { "id": "vomit.blood", "for": "vomiting", "ask": "వాంతిలో రక్తం కనిపిస్తోందా?", "en": "Blood in the vomit?", "alertIfYes": "blood in vomit" },
+    { "id": "vomit.water", "for": "vomiting", "ask": "తాగిన నీళ్ళు కూడా వాంతి అవుతున్నాయా?", "en": "Vomits even water?" },
+    { "id": "loose.blood", "for": "loose motions", "ask": "విరేచనాల్లో రక్తం కనిపిస్తోందా?", "en": "Blood in the stool?", "alertIfYes": "blood in stool" },
+    { "id": "loose.urine", "for": "loose motions", "ask": "మూత్రం తక్కువగా వస్తోందా?", "en": "Passing less urine?" },
+    { "id": "dizzy.fall", "for": "dizziness", "ask": "కళ్ళు తిరిగి కింద పడిపోయారా?", "en": "Fell down from the dizziness?", "alertIfYes": "fall with dizziness" },
+    { "id": "weak.oneSide", "for": "weakness", "ask": "ఒక వైపు చేయి గానీ కాలు గానీ బలహీనంగా ఉందా?", "en": "One arm or leg weaker than the other?", "alertIfYes": "one-sided weakness" },
+    { "id": "urine.fever", "for": "burning urination", "ask": "జ్వరం గానీ, నడుము నొప్పి గానీ కూడా ఉందా?", "en": "Fever or back pain too?" }
+  ]
+}

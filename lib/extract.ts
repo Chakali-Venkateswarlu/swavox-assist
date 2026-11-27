@@ -1,6 +1,6 @@
 // Rule-based intake extraction. Works with no API keys, using the word lists in
 // locales/<lang>/lexicon.json. It never infers anything that was not said.
-import type { Answer, AnswerKey, ListStatus, Match, Summary } from "./types";
+import type { Answer, AnswerKey, FollowUpAnswer, ListStatus, Match, Summary } from "./types";
 
 export interface TermGroup {
   en: string;
@@ -17,7 +17,32 @@ export interface Lexicon {
   durationUnits: { unit: string; prefixes: string[] }[];
   numbers: Record<string, number>;
   relativeDurations: { terms: string[]; value: number; unit: string }[];
+  /** From locales/<lang>/followups.json, when present. */
+  followUps?: FollowUps;
 }
+
+export interface FollowUpQuestion {
+  id: string;
+  /** The symptom ("en" in lexicon.json) this question belongs to. */
+  for: string;
+  /** What the patient hears. */
+  ask: string;
+  /** What the doctor reads. */
+  en: string;
+  /** A "yes" raises the doctor's danger alert with this label. Alert only, never advice. */
+  alertIfYes?: string;
+}
+
+export interface FollowUps {
+  yes: string[];
+  no: string[];
+  unsure: string[];
+  questions: FollowUpQuestion[];
+}
+
+/** Keep the visit short for elderly patients. */
+export const MAX_FOLLOW_UPS_PER_COMPLAINT = 2;
+export const MAX_FOLLOW_UPS = 3;
 
 const EN_NUMBERS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -102,6 +127,32 @@ function listStatus(
   return { status: "unknown", items };
 }
 
+/** Reads a spoken yes/no answer. Anything not clearly yes or no stays "unclear": never guess. */
+export function readYesNo(text: string, fu: FollowUps): FollowUpAnswer["answer"] {
+  if (!text.trim()) return "unclear";
+  if (fu.unsure.some((t) => hasTerm(text, t))) return "unclear";
+  if (fu.no.some((t) => hasTerm(text, t))) return "no";
+  if (fu.yes.some((t) => hasTerm(text, t))) return "yes";
+  return "unclear";
+}
+
+/**
+ * Problem-specific questions for these complaints. Each complaint's red-flag questions
+ * come first, and complaints take turns, so with several complaints each gets asked about.
+ */
+export function followUpsFor(complaints: Match[], fu: FollowUps | undefined): FollowUpQuestion[] {
+  if (!fu) return [];
+  const perComplaint = complaints.map((c) => {
+    const qs = fu.questions.filter((q) => q.for === c.en);
+    return [...qs.filter((q) => q.alertIfYes), ...qs.filter((q) => !q.alertIfYes)].slice(0, MAX_FOLLOW_UPS_PER_COMPLAINT);
+  });
+  const out: FollowUpQuestion[] = [];
+  for (let round = 0; round < MAX_FOLLOW_UPS_PER_COMPLAINT; round++) {
+    for (const qs of perComplaint) if (qs[round]) out.push(qs[round]);
+  }
+  return out.slice(0, MAX_FOLLOW_UPS);
+}
+
 const plural = (v: number, unit: string) => `${v} ${unit}${v === 1 ? "" : "s"}`;
 
 function describeList(label: string, l: { status: ListStatus; items: Match[] }): string {
@@ -128,8 +179,22 @@ export function extractIntake(answers: Partial<Record<AnswerKey, Answer>>, lex: 
 
   const dangerSigns = findTerms(all, lex.dangerSigns);
 
+  const questions = followUpsFor(complaints, lex.followUps);
+  const followUps: FollowUpAnswer[] = [];
+  for (const q of questions) {
+    const a = answers[`fu.${q.id}`];
+    if (!a) continue;
+    const answer = readYesNo(a.text, lex.followUps!);
+    followUps.push({ id: q.id, question: q.en, answer, words: a.text });
+    if (answer === "yes" && q.alertIfYes && !dangerSigns.some((d) => d.en === q.alertIfYes)) {
+      dangerSigns.push({ en: q.alertIfYes, matched: a.text });
+    }
+  }
+
+  // Order: how long, then the problem-specific questions, then medicines and allergies.
   const missing: AnswerKey[] = [];
   if (!duration && !answers.duration) missing.push("duration");
+  for (const q of questions) if (!answers[`fu.${q.id}`]) missing.push(`fu.${q.id}`);
   if (medicines.status === "unknown" && !answers.medicines) missing.push("medicines");
   if (allergies.status === "unknown" && !answers.allergies) missing.push("allergies");
 
@@ -138,9 +203,10 @@ export function extractIntake(answers: Partial<Record<AnswerKey, Answer>>, lex: 
     : "Complaint not recognised (see patient's words)";
   const englishSummary = [
     `${complaintText[0].toUpperCase()}${complaintText.slice(1)}${duration ? ` for ${plural(duration.value, duration.unit)}` : ""}.`,
+    ...followUps.map((f) => `${f.question} ${f.answer === "yes" ? "Yes" : f.answer === "no" ? "No" : "Unclear (see patient's words)"}.`),
     describeList("Current medicines", medicines),
     describeList("Allergies", allergies),
   ].join(" ");
 
-  return { complaints, duration, medicines, allergies, dangerSigns, missing, englishSummary };
+  return { complaints, duration, medicines, allergies, dangerSigns, followUps, missing, englishSummary };
 }

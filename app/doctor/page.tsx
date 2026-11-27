@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listen, listenErrorMessage, speak, stopSpeaking, type Listening } from "@/lib/client/voice";
 import { buildRxSegments, parsePrescription } from "@/lib/rx";
-import type { AnswerKey, Doctor, Note, RxItem, TimeOfDay, Visit } from "@/lib/types";
+import type { CoreKey, Doctor, Note, RxItem, TimeOfDay, Visit } from "@/lib/types";
 import { SafetyNote, useLocale } from "@/components/ui";
 
 const DEMO_DICTATION =
@@ -10,7 +10,7 @@ const DEMO_DICTATION =
   "Aspirin 75 mg once daily at night after food for 30 days. " +
   "Tests: ECG, lipid profile. Follow up after 14 days.";
 
-const LABEL: Record<AnswerKey, string> = { problem: "Problem", duration: "Since when", medicines: "Current medicines", allergies: "Allergies" };
+const LABEL: Record<CoreKey, string> = { problem: "Problem", duration: "Since when", medicines: "Current medicines", allergies: "Allergies" };
 const TIMES: TimeOfDay[] = ["morning", "afternoon", "night"];
 const TIME_ICON: Record<TimeOfDay, string> = { morning: "☀️", afternoon: "🌤️", night: "🌙" };
 const emptyItem = (): RxItem => ({ medicine: "", strength: "", dose: "1", times: [], food: "after", days: null });
@@ -185,10 +185,21 @@ function VisitPanel({ visit, doctor, onSigned }: { visit: Visit; doctor?: Omit<D
         <details className="mt-3" open>
           <summary className="cursor-pointer text-sm font-semibold text-slate-600">Patient&apos;s own words</summary>
           <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
-            {(Object.keys(LABEL) as AnswerKey[]).filter((k) => visit.answers[k]).map((k) => (
+            {(Object.keys(LABEL) as CoreKey[]).filter((k) => visit.answers[k]).map((k) => (
               <div key={k} className="contents">
                 <dt className="text-slate-500">{LABEL[k]}</dt>
                 <dd className="text-base">{visit.answers[k]!.text}</dd>
+              </div>
+            ))}
+            {(s.followUps ?? []).map((f) => (
+              <div key={f.id} className="contents">
+                <dt className="text-slate-500">{f.question}</dt>
+                <dd className="text-base">
+                  <span className={`mr-2 rounded px-1.5 text-sm font-semibold ${f.answer === "yes" ? "bg-amber-100 text-amber-900" : f.answer === "no" ? "bg-slate-100 text-slate-700" : "bg-red-50 text-red-700"}`}>
+                    {f.answer === "unclear" ? "unclear" : f.answer.toUpperCase()}
+                  </span>
+                  {f.words}
+                </dd>
               </div>
             ))}
           </dl>
