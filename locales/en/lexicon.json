@@ -1,0 +1,44 @@
+{
+  "symptoms": [
+    { "en": "fever", "terms": ["fever", "temperature"] },
+    { "en": "headache", "terms": ["headache", "head ache"] },
+    { "en": "chest pain", "terms": ["chest pain", "chest discomfort", "pain in my chest", "pain in the chest"] },
+    { "en": "breathlessness", "terms": ["breathless", "breathlessness", "short of breath", "breathing difficulty", "can't breathe", "cannot breathe"] },
+    { "en": "cough", "terms": ["cough"] },
+    { "en": "cold", "terms": ["cold", "runny nose"] },
+    { "en": "stomach pain", "terms": ["stomach pain", "stomach ache", "abdominal pain"] },
+    { "en": "vomiting", "terms": ["vomiting", "vomit"] },
+    { "en": "loose motions", "terms": ["loose motions", "diarrhoea", "diarrhea"] },
+    { "en": "dizziness", "terms": ["dizzy", "dizziness", "giddiness"] },
+    { "en": "weakness", "terms": ["weakness", "weak", "tired"] }
+  ],
+  "dangerSigns": [
+    { "en": "chest pain", "terms": ["chest pain", "chest discomfort", "pain in my chest", "pain in the chest"] },
+    { "en": "breathlessness", "terms": ["breathless", "breathlessness", "short of breath", "breathing difficulty", "can't breathe", "cannot breathe"] },
+    { "en": "fainting / unconsciousness", "terms": ["fainted", "fainting", "unconscious", "passed out"] },
+    { "en": "fits / seizures", "terms": ["fits", "seizure", "seizures", "convulsion"] },
+    { "en": "heavy bleeding", "terms": ["bleeding", "vomiting blood", "blood in vomit"] },
+    { "en": "possible stroke signs", "terms": ["paralysis", "stroke", "slurred speech"] }
+  ],
+  "medicines": [
+    { "en": "BP tablets", "terms": ["bp tablet", "bp tablets", "bp medicine", "blood pressure tablet", "blood pressure medicine"] },
+    { "en": "sugar (diabetes) tablets", "terms": ["sugar tablet", "sugar tablets", "diabetes tablet", "metformin"] },
+    { "en": "insulin", "terms": ["insulin"] }
+  ],
+  "medicineWords": ["tablet", "tablets", "medicine", "medicines", "capsule", "injection"],
+  "allergyTerms": [
+    { "en": "penicillin", "terms": ["penicillin"] },
+    { "en": "sulfa drugs", "terms": ["sulfa"] },
+    { "en": "aspirin", "terms": ["aspirin"] }
+  ],
+  "negatives": ["no", "none", "nothing", "not taking", "no allergies"],
+  "durationUnits": [
+    { "unit": "day", "prefixes": ["day"] },
+    { "unit": "week", "prefixes": ["week"] },
+    { "unit": "month", "prefixes": ["month"] },
+    { "unit": "hour", "prefixes": ["hour"] },
+    { "unit": "year", "prefixes": ["year"] }
+  ],
+  "numbers": {},
+  "relativeDurations": [ { "terms": ["yesterday"], "value": 1, "unit": "day" } ]
+}

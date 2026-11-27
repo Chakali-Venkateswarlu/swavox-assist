@@ -1,0 +1,99 @@
+export type AnswerKey = "problem" | "duration" | "medicines" | "allergies";
+
+export interface Answer {
+  text: string;
+  confidence?: number;
+}
+
+export interface Match {
+  en: string;
+  matched: string;
+}
+
+export type ListStatus = "none" | "some" | "unknown";
+
+export interface Summary {
+  complaints: Match[];
+  duration: { value: number; unit: string; matched: string } | null;
+  medicines: { status: ListStatus; items: Match[] };
+  allergies: { status: ListStatus; items: Match[] };
+  dangerSigns: Match[];
+  /** Follow-up questions still needed, in the order they should be asked. */
+  missing: AnswerKey[];
+  englishSummary: string;
+}
+
+export type TimeOfDay = "morning" | "afternoon" | "night";
+
+export interface RxItem {
+  medicine: string;
+  strength: string;
+  /** "0.5" | "1" | "2" — tablets per dose */
+  dose: string;
+  times: TimeOfDay[];
+  food: "after" | "before" | "";
+  days: number | null;
+}
+
+export interface Note {
+  items: RxItem[];
+  tests: string[];
+  followUpDays: number | null;
+}
+
+export interface Doctor {
+  id: string;
+  name: string;
+  department: string;
+  registrationNumber: string;
+  pinHash: string;
+}
+
+export interface Signature {
+  doctorId: string;
+  doctorName: string;
+  department: string;
+  registrationNumber: string;
+  signedAt: string;
+  hash: string;
+}
+
+export interface Visit {
+  id: string;
+  serial: number;
+  date: string;
+  createdAt: string;
+  lang: string;
+  answers: Partial<Record<AnswerKey, Answer>>;
+  summary: Summary;
+  alert: { active: boolean; acknowledgedAt?: string };
+  status: "waiting" | "signed";
+  note?: Note;
+  signature?: Signature;
+}
+
+export interface LocaleMeta {
+  code: string;
+  name: string;
+  englishName: string;
+  speechCode: string;
+}
+
+export interface RxPhrases {
+  intro: string;
+  dose: Record<string, string>;
+  times: Record<TimeOfDay, string>;
+  food: { after: string; before: string };
+  daysSuffix: string;
+  take: string;
+  tests: string;
+  followUpSuffix: string;
+  numbers: Record<string, string>;
+}
+
+export interface ClientLocale {
+  meta: LocaleMeta;
+  prompts: { speech: Record<string, string>; ui: Record<string, string> };
+  rx: RxPhrases;
+  demo: { patient: Record<AnswerKey, string> };
+}

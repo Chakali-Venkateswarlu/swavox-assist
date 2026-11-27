@@ -1,0 +1,59 @@
+{
+  "_note": "Terms are matched with spaces removed, so 'ఛాతీ నొప్పి' also matches 'ఛాతీనొప్పి'. Latin-script terms match whole words only. Add the exact forms Chrome's speech recognition produces.",
+  "symptoms": [
+    { "en": "fever", "terms": ["జ్వరం", "జ్వరము", "జొరం", "ఫీవర్", "jwaram", "fever"] },
+    { "en": "headache", "terms": ["తల నొప్పి", "తలనొప్పి", "tala noppi", "headache"] },
+    { "en": "chest pain", "terms": ["ఛాతీ నొప్పి", "ఛాతి నొప్పి", "ఛాతీ లో నొప్పి", "ఛాతిలో నొప్పి", "గుండె నొప్పి", "గుండెలో నొప్పి", "చెస్ట్ పెయిన్", "chaati noppi", "chest pain"] },
+    { "en": "breathlessness", "terms": ["ఆయాసం", "ఊపిరి ఆడటం లేదు", "ఊపిరి ఆడట్లేదు", "ఊపిరి తీసుకోవడం కష్టం", "ayasam", "breathless", "breathing difficulty"] },
+    { "en": "cough", "terms": ["దగ్గు", "daggu", "cough"] },
+    { "en": "cold", "terms": ["జలుబు", "jalubu", "cold"] },
+    { "en": "stomach pain", "terms": ["కడుపు నొప్పి", "కడుపులో నొప్పి", "kadupu noppi", "stomach pain"] },
+    { "en": "vomiting", "terms": ["వాంతులు", "వాంతి", "vanthulu", "vomiting"] },
+    { "en": "loose motions", "terms": ["విరేచనాలు", "లూజ్ మోషన్", "virechanalu", "loose motions"] },
+    { "en": "body pains", "terms": ["ఒళ్ళు నొప్పులు", "ఒంటి నొప్పులు", "ఒళ్ళునొప్పులు", "body pain"] },
+    { "en": "dizziness", "terms": ["కళ్ళు తిరగడం", "కళ్ళు తిరుగుతున్నాయి", "తల తిరగడం", "తల తిరుగుతోంది", "dizziness", "giddiness"] },
+    { "en": "weakness", "terms": ["నీరసం", "neerasam", "weakness"] },
+    { "en": "back pain", "terms": ["నడుము నొప్పి", "వెన్ను నొప్పి", "back pain"] },
+    { "en": "joint pains", "terms": ["కీళ్ళ నొప్పులు", "కీళ్ల నొప్పులు", "joint pain"] },
+    { "en": "burning urination", "terms": ["మూత్రంలో మంట", "మూత్రం మంట", "burning urine"] }
+  ],
+  "dangerSigns": [
+    { "en": "chest pain", "terms": ["ఛాతీ నొప్పి", "ఛాతి నొప్పి", "ఛాతీ లో నొప్పి", "ఛాతిలో నొప్పి", "గుండె నొప్పి", "గుండెలో నొప్పి", "చెస్ట్ పెయిన్", "chaati noppi", "chest pain"] },
+    { "en": "breathlessness", "terms": ["ఆయాసం", "ఊపిరి ఆడటం లేదు", "ఊపిరి ఆడట్లేదు", "ఊపిరి తీసుకోవడం కష్టం", "ayasam", "breathless", "breathing difficulty"] },
+    { "en": "fainting / unconsciousness", "terms": ["స్పృహ తప్పి", "స్పృహ తప్పడం", "స్పృహ లేదు", "కళ్ళు తిరిగి పడిపోయాను", "fainted", "unconscious"] },
+    { "en": "fits / seizures", "terms": ["ఫిట్స్", "మూర్ఛ", "fits", "seizure"] },
+    { "en": "heavy bleeding", "terms": ["రక్తస్రావం", "రక్తం పోతోంది", "రక్తం వాంతి", "రక్తపు వాంతి", "bleeding"] },
+    { "en": "possible stroke signs", "terms": ["చచ్చుబడి", "పక్షవాతం", "మాట తడబడుతోంది", "paralysis", "stroke"] }
+  ],
+  "medicines": [
+    { "en": "BP tablets", "terms": ["బీపీ మాత్ర", "బిపి మాత్ర", "బీపీ టాబ్లెట్", "bp మాత్ర", "bp టాబ్లెట్", "bp maatra", "bp tablet", "bp medicine"] },
+    { "en": "sugar (diabetes) tablets", "terms": ["షుగర్ మాత్ర", "షుగర్ టాబ్లెట్", "sugar మాత్ర", "sugar tablet", "metformin"] },
+    { "en": "thyroid tablets", "terms": ["థైరాయిడ్ మాత్ర", "థైరాయిడ్ టాబ్లెట్", "thyroid tablet"] },
+    { "en": "insulin", "terms": ["ఇన్సులిన్", "insulin"] },
+    { "en": "painkillers", "terms": ["నొప్పి మాత్ర", "పెయిన్ కిల్లర్", "painkiller"] }
+  ],
+  "medicineWords": ["మాత్ర", "టాబ్లెట్", "మందు", "మందులు", "ఇంజెక్షన్", "tablet", "tablets", "medicine", "maatralu"],
+  "allergyTerms": [
+    { "en": "penicillin", "terms": ["పెన్సిలిన్", "penicillin"] },
+    { "en": "sulfa drugs", "terms": ["సల్ఫా", "sulfa"] },
+    { "en": "aspirin", "terms": ["ఆస్పిరిన్", "aspirin"] },
+    { "en": "painkillers", "terms": ["నొప్పి మాత్ర", "పెయిన్ కిల్లర్", "painkiller"] }
+  ],
+  "negatives": ["లేదు", "లేవు", "లేదండి", "లేవండి", "ఏమీ లేదు", "ఏమీ వాడటం లేదు", "వాడటం లేదు", "ledu", "levu", "no", "none", "nothing"],
+  "durationUnits": [
+    { "unit": "day", "prefixes": ["రోజ", "దిన", "roj", "day"] },
+    { "unit": "week", "prefixes": ["వారం", "వారా", "vaaram", "varam", "week"] },
+    { "unit": "month", "prefixes": ["నెల", "nela", "month"] },
+    { "unit": "hour", "prefixes": ["గంట", "ganta", "hour"] },
+    { "unit": "year", "prefixes": ["సంవత్సర", "ఏడాది", "year"] }
+  ],
+  "numbers": {
+    "ఒక": 1, "ఒకటి": 1, "ఒకే": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5, "అయిదు": 5,
+    "ఆరు": 6, "ఏడు": 7, "ఎనిమిది": 8, "తొమ్మిది": 9, "పది": 10, "పదిహేను": 15, "ఇరవై": 20,
+    "oka": 1, "okati": 1, "rendu": 2, "moodu": 3, "mudu": 3, "naalugu": 4, "nalugu": 4, "aidu": 5, "aaru": 6, "edu": 7, "padi": 10
+  },
+  "relativeDurations": [
+    { "terms": ["నిన్న", "ninna", "yesterday"], "value": 1, "unit": "day" },
+    { "terms": ["మొన్న", "monna"], "value": 2, "unit": "day" }
+  ]
+}

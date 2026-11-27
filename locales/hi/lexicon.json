@@ -1,0 +1,47 @@
+{
+  "symptoms": [
+    { "en": "fever", "terms": ["बुखार", "बुख़ार", "ज्वर", "bukhar", "fever"] },
+    { "en": "headache", "terms": ["सिर दर्द", "सिरदर्द", "sir dard", "headache"] },
+    { "en": "chest pain", "terms": ["सीने में दर्द", "छाती में दर्द", "सीने का दर्द", "चेस्ट पेन", "chest pain"] },
+    { "en": "breathlessness", "terms": ["सांस फूल", "साँस फूल", "सांस लेने में तकलीफ", "साँस लेने में तकलीफ़", "breathless"] },
+    { "en": "cough", "terms": ["खांसी", "खाँसी", "khansi", "cough"] },
+    { "en": "cold", "terms": ["जुकाम", "ज़ुकाम", "सर्दी", "cold"] },
+    { "en": "stomach pain", "terms": ["पेट दर्द", "पेट में दर्द", "pet dard", "stomach pain"] },
+    { "en": "vomiting", "terms": ["उल्टी", "उलटी", "vomiting"] },
+    { "en": "loose motions", "terms": ["दस्त", "लूज़ मोशन", "loose motions"] },
+    { "en": "dizziness", "terms": ["चक्कर", "chakkar", "dizziness"] },
+    { "en": "weakness", "terms": ["कमज़ोरी", "कमजोरी", "weakness"] },
+    { "en": "body pains", "terms": ["बदन दर्द", "शरीर में दर्द", "body pain"] }
+  ],
+  "dangerSigns": [
+    { "en": "chest pain", "terms": ["सीने में दर्द", "छाती में दर्द", "सीने का दर्द", "चेस्ट पेन", "chest pain"] },
+    { "en": "breathlessness", "terms": ["सांस फूल", "साँस फूल", "सांस लेने में तकलीफ", "साँस लेने में तकलीफ़", "breathless"] },
+    { "en": "fainting / unconsciousness", "terms": ["बेहोश", "behosh", "unconscious", "fainted"] },
+    { "en": "fits / seizures", "terms": ["दौरा", "दौरे", "मिर्गी", "fits", "seizure"] },
+    { "en": "heavy bleeding", "terms": ["खून बह", "ख़ून बह", "खून की उल्टी", "bleeding"] },
+    { "en": "possible stroke signs", "terms": ["लकवा", "paralysis", "stroke"] }
+  ],
+  "medicines": [
+    { "en": "BP tablets", "terms": ["बीपी की गोली", "बीपी की दवा", "bp की गोली", "bp की दवा", "bp tablet", "bp medicine"] },
+    { "en": "sugar (diabetes) tablets", "terms": ["शुगर की गोली", "शुगर की दवा", "sugar की दवा", "sugar tablet", "metformin"] },
+    { "en": "insulin", "terms": ["इंसुलिन", "insulin"] }
+  ],
+  "medicineWords": ["गोली", "दवा", "दवाई", "टैबलेट", "tablet", "medicine"],
+  "allergyTerms": [
+    { "en": "penicillin", "terms": ["पेनिसिलिन", "penicillin"] },
+    { "en": "aspirin", "terms": ["एस्पिरिन", "aspirin"] }
+  ],
+  "negatives": ["नहीं", "नही", "कोई नहीं", "कुछ नहीं", "nahi", "nahin", "no", "none"],
+  "durationUnits": [
+    { "unit": "day", "prefixes": ["दिन", "din", "day"] },
+    { "unit": "week", "prefixes": ["हफ्त", "हफ़्त", "सप्ताह", "hafte", "week"] },
+    { "unit": "month", "prefixes": ["महीन", "mahine", "month"] },
+    { "unit": "hour", "prefixes": ["घंट", "ghante", "hour"] },
+    { "unit": "year", "prefixes": ["साल", "वर्ष", "year"] }
+  ],
+  "numbers": { "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "पंद्रह": 15, "बीस": 20, "ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5 },
+  "relativeDurations": [
+    { "terms": ["कल से", "kal se", "yesterday"], "value": 1, "unit": "day" },
+    { "terms": ["परसों", "parson"], "value": 2, "unit": "day" }
+  ]
+}

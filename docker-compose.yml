@@ -1,0 +1,16 @@
+services:
+  swavox:
+    build: .
+    image: swavox-assist
+    ports:
+      - "3000:3000"
+    # Optional keys go in a .env file (see .env.example). The app runs fine without one.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - swavox-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  swavox-data:

@@ -1,0 +1,23 @@
+{
+  "speech": {
+    "consent": "Hello. May we record what you say, so we can tell the doctor about your problem? If yes, press the green button.",
+    "consentDeclined": "Okay. Please see the nurse.",
+    "askProblem": "What is your problem? Press the big button and tell me.",
+    "askDuration": "Since how many days have you had this problem?",
+    "askMedicines": "Are you taking any medicines now?",
+    "askAllergies": "Are you allergic to any medicine?",
+    "didNotHear": "I could not hear you clearly. Please say it again.",
+    "readbackIntro": "This is what you said.",
+    "readbackQuestion": "Is this correct? Press green if it is correct, red if it is not.",
+    "retry": "Okay. Please tell me again from the beginning.",
+    "thanksBefore": "Thank you. Your number is",
+    "thanksAfter": "Please take a seat. The doctor will call you.",
+    "rxReady": "The doctor has written your medicines. Press the big button to listen."
+  },
+  "ui": {
+    "start": "Start", "yes": "Yes", "no": "No", "tapToSpeak": "Tap and speak", "listening": "Listening…",
+    "yourNumber": "Your number", "waiting": "Please wait for the doctor", "play": "Listen", "prescription": "Your medicines",
+    "morning": "Morning", "afternoon": "Afternoon", "night": "Night", "afterFood": "After food", "beforeFood": "Before food",
+    "days": "days", "tests": "Tests", "followUp": "Come back on"
+  }
+}

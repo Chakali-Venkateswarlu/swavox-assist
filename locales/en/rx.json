@@ -1,0 +1,11 @@
+{
+  "intro": "These are the medicines the doctor has written.",
+  "dose": { "0.5": "half a tablet", "1": "one tablet", "2": "two tablets" },
+  "times": { "morning": "in the morning", "afternoon": "in the afternoon", "night": "at night" },
+  "food": { "after": "after food", "before": "before food" },
+  "daysSuffix": "days",
+  "take": ".",
+  "tests": "Tests to do:",
+  "followUpSuffix": "days later, please come back.",
+  "numbers": {}
+}

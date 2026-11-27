@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SwaVox Assist
 
-## Getting Started
+**Your voice, heard. Your doctor decides.**
 
-First, run the development server:
+A voice-first visit to a government hospital OPD (outpatient department) in India. Ramaiah, 62, speaks only Telugu and cannot read. He describes his problem by voice. The doctor sees an English summary with a red alert for danger signs, dictates the prescription and signs it with a PIN. Ramaiah then hears the signed prescription in Telugu.
+
+Theme: **Healthcare access** · India Runs on Voice (Scaler × Wispr Flow), Round 2.
+
+## Run it: one command, no API keys
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3000** in **Chrome or Edge**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Without Docker: `npm install && npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## The core flow
 
-## Learn More
+| # | Who | What happens |
+|---|---|---|
+| 1 | Patient (kiosk) | Picks a language and gives consent with a big ✓. Taps one big mic button and speaks: *"రెండు రోజుల నుండి ఛాతీ లో నొప్పి, బీపీ మాత్రలు వాడుతున్నాను"* (chest pain for two days, I take BP tablets). |
+| 2 | SwaVox | Asks by voice only for what is missing: since when, current medicines, allergies. Plays the patient's own words back and asks "Is this correct?" The patient answers ✓ or ✗. |
+| 3 | Doctor | Sees the queue. A **red danger-sign alert** shows the patient's exact words. The English summary reads, for example: *"Chest pain for 2 days. Current medicines: BP tablets. Allergies: none reported."* |
+| 4 | Doctor | Dictates the prescription in English, checks the fields and what the patient will hear, then **signs with a PIN**. The note becomes read-only and gets a SHA-256 hash. |
+| 5 | Patient | The kiosk switches to the prescription: big medicine cards (☀️ 🌤️ 🌙, before or after food, days) and a ▶ button that **speaks it in Telugu**. |
 
-To learn more about Next.js, take a look at the following resources:
+**Demo mode** (a checkbox on the kiosk, and the "Demo dictation" button for the doctor) fills in scripted answers. The whole flow then works without a microphone, for example in a noisy hall.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Demo doctor PIN: **1234**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Safety rules built into the code
 
-## Deploy on Vercel
+- SwaVox never diagnoses, suggests medicines or gives advice. It only records, organises and reads back what was said.
+- The patient view shows and speaks **only signed content**. The spoken Telugu is built from the signed fields and fixed phrases in `locales/te/rx.json`, so nothing is added or softened.
+- Danger signs only raise an alert. The queue is never reordered automatically, and the patient is never told what is wrong.
+- If speech is unclear, the app asks again and never guesses.
+- Changing any character of a signed note makes verification show **NOT VALID**. Try it: edit `data/db.json`, then reload the patient view.
+- All data is fake demo data.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How it works with no keys
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Part | Without keys (default) |
+|---|---|
+| Speech to text | The browser's speech recognition (`te-IN`, `hi-IN`, `en-IN`). Needs Chrome or Edge and an internet connection. |
+| Text to speech | Recorded clips in `public/audio/<lang>/` when present, otherwise the browser's voices. Many desktop PCs have no Telugu voice, so record the clips at `/record`. Chrome on Android has Telugu built in. |
+| Understanding | Rule-based matching against word lists in `locales/<lang>/lexicon.json`: Telugu script, romanised and English code-mixed forms. |
+| Patient-language prescription | Fixed phrase templates (`locales/<lang>/rx.json`). Medicine names stay in English, the way patients hear them. |
+| Storage | One JSON file (`data/db.json`) in a Docker volume. No database server. |
+
+Sarvam AI and an LLM are planned as optional upgrades, through `SARVAM_API_KEY` and `ANTHROPIC_API_KEY` (see `.env.example`). They are not wired up yet.
+
+## Add a language without changing code
+
+Copy `locales/hi/` to `locales/<code>/`, for example `ta` for Tamil, and translate these files:
+
+- `meta.json`: the language name and speech code, such as `ta-IN`
+- `prompts.json`: everything the app says and shows
+- `lexicon.json`: symptom, danger-sign, medicine, number and duration words
+- `rx.json`: the prescription phrases
+- `demo.json`: the scripted demo answers
+
+The new language appears on the kiosk automatically.
+
+## Record the Telugu voice clips (team)
+
+1. Run `npm run dev` and open http://localhost:3000/record.
+2. Record each phrase once.
+3. Commit the files in `public/audio/te/`. The Docker image then speaks Telugu on any PC.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover:
+- Telugu, Hindi and English extraction, including spacing variants and code-mixed forms
+- danger-sign detection
+- prescription parsing
+- the Telugu read-back
+- signature hash tampering
+
+## Project layout
+
+```
+app/patient       Patient kiosk (zero reading)
+app/doctor        Doctor portal: queue, alerts, summary, dictation, PIN signing
+app/rx/[id]       Patient prescription view (signed content only)
+app/record        Team tool for recording voice clips
+app/api/...       Visits, signing, verification, locales, clips
+lib/extract.ts    Rule-based intake extraction
+lib/rx.ts         Prescription parser and patient-language speech builder
+lib/client/voice.ts  Browser speech in and out
+lib/server/store.ts  JSON store and SHA-256 signing
+locales/<lang>/   All language-specific text and word lists
+```
+
+## What comes next (not in this prototype)
+
+Nurse registration with spoken vitals, a live two-way translator for the consultation, pharmacy QR verification, spoken dose reminders, follow-up history, SMS and voice calls for keypad phones, and ABHA integration.
