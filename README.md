@@ -16,6 +16,11 @@ Open **http://localhost:3000** in **Chrome or Edge**.
 
 Without Docker: `npm install && npm run dev`.
 
+## Two apps, one server
+
+- **Patient: Android app** in [`mobile/`](mobile/README.md). Install the APK on the patient's phone (or a hospital tablet) and point it at the server. The web kiosk at `/patient` does the same in a browser, so the demo also works with no phone.
+- **Doctor: web portal** at `/doctor`: queue, danger alerts, summary, consultation, dictation and PIN signing.
+
 ## The core flow
 
 | # | Who | What happens |
@@ -99,8 +104,9 @@ The tests cover:
 ## Project layout
 
 ```
-app/patient       Patient kiosk (zero reading)
-app/doctor        Doctor portal: queue, alerts, summary, dictation, PIN signing
+mobile/           Android patient app (Expo)
+app/patient       Patient kiosk in the browser (zero reading)
+app/doctor        Doctor portal: queue, alerts, summary, consultation, dictation, PIN signing
 app/rx/[id]       Patient prescription view (signed content only)
 app/record        Team tool for recording voice clips
 app/api/...       Visits, signing, verification, locales, clips
