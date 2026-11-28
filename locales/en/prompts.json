@@ -6,7 +6,7 @@
     "askDuration": "Since how many days have you had this problem?",
     "askMedicines": "Are you taking any medicines now?",
     "askAllergies": "Are you allergic to any medicine?",
-    "didNotHear": "I could not hear you clearly. Please say it again.",
+    "didNotHear": "I could not hear you properly. Please say it again.",
     "readbackIntro": "This is what you said.",
     "readbackQuestion": "Is this correct? Press green if it is correct, red if it is not.",
     "retry": "Okay. Please tell me again from the beginning.",

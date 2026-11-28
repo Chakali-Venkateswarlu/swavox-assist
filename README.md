@@ -66,7 +66,7 @@ The new language appears on the kiosk automatically.
 
 ## Voice clips
 
-All 61 Telugu phrases are recorded by a team member and included in `public/audio/te/`, so the kiosk speaks Telugu on any PC, even without a Telugu text-to-speech voice. Hindi and English fall back to the browser's voices until their clips are added.
+Telugu (61 phrases) and English (43 phrases) are recorded by a team member and included in `public/audio/te/` and `public/audio/en/`, so the kiosk speaks Telugu on any PC, even without a Telugu text-to-speech voice. Hindi uses the browser's built-in Hindi voice (Chrome and Edge both have one).
 
 To record or replace clips:
 
