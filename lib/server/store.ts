@@ -1,5 +1,7 @@
-// Tiny JSON-file store: one container, no database server, survives restarts via the
-// ./data volume. Fine for a demo; swap for Postgres for a real pilot.
+// Tiny store for the demo. Default: one JSON file (Docker volume ./data), no keys needed.
+// On Vercel the disk is read-only and requests can hit different instances, so if Upstash
+// Redis env vars are set (Vercel Storage → Upstash for Redis) the same JSON lives in Redis.
+// Swap for Postgres for a real pilot.
 import { createHash, randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
@@ -10,7 +12,24 @@ interface Db {
   visits: Visit[];
 }
 
-const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
+// Vercel only allows writing to /tmp (per instance, temporary).
+const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/swavox-data" : path.join(process.cwd(), "data"));
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const REDIS_KEY = "swavox:db";
+export const storageKind = REDIS_URL && REDIS_TOKEN ? "redis" : process.env.VERCEL ? "temporary" : "file";
+
+async function redis(command: string[]): Promise<unknown> {
+  const res = await fetch(REDIS_URL!, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(command),
+    cache: "no-store",
+  });
+  const body = (await res.json()) as { result?: unknown; error?: string };
+  if (!res.ok || body.error) throw new Error(`Redis: ${body.error ?? res.status}`);
+  return body.result;
+}
 const FILE = path.join(DATA_DIR, "db.json");
 
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -33,6 +52,11 @@ let queue: Promise<unknown> = Promise.resolve();
 
 // Re-read when the file changed on disk, so hand-editing db.json (the tamper test) is noticed.
 async function load(): Promise<Db> {
+  if (storageKind === "redis") {
+    // No cache: another instance may have written since.
+    const raw = (await redis(["GET", REDIS_KEY])) as string | null;
+    return raw ? (JSON.parse(raw) as Db) : { doctors: seedDoctors(), visits: [] };
+  }
   const mtime = await fs.stat(FILE).then((s) => s.mtimeMs, () => 0);
   if (cache && mtime === cacheMtime) return cache;
   try {
@@ -45,6 +69,10 @@ async function load(): Promise<Db> {
 }
 
 async function save(db: Db) {
+  if (storageKind === "redis") {
+    await redis(["SET", REDIS_KEY, JSON.stringify(db)]);
+    return;
+  }
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tmp = `${FILE}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(db, null, 2));

@@ -1,11 +1,11 @@
 import { extractIntake } from "@/lib/extract";
 import { getLexicon, isLangCode } from "@/lib/server/locales";
-import { createVisit, listDoctors, listVisits } from "@/lib/server/store";
+import { createVisit, listDoctors, listVisits, storageKind } from "@/lib/server/store";
 import { cleanAnswers } from "@/lib/server/validate";
 
 export async function GET() {
   const [visits, doctors] = await Promise.all([listVisits(), listDoctors()]);
-  return Response.json({ visits, doctors });
+  return Response.json({ visits, doctors, storage: storageKind });
 }
 
 export async function POST(req: Request) {

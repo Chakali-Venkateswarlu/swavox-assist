@@ -39,6 +39,13 @@ Demo doctor PIN: **1234**.
 - Changing any character of a signed note makes verification show **NOT VALID**. Try it: edit `data/db.json`, then reload the patient view.
 - All data is fake demo data.
 
+## Deploy to Vercel (optional live link)
+
+1. On vercel.com: **Add New → Project**, import this GitHub repo, keep the defaults, **Deploy**. Every push to `main` redeploys.
+2. For a shared queue between the kiosk and doctor screens, open the project's **Storage** tab, add **Upstash for Redis** (free), connect it to the project, and **Redeploy**. The app picks up `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically.
+
+Without Redis the hosted app still runs, but storage is temporary and the doctor screen shows a warning. `docker compose up` always uses a local JSON file and needs no keys.
+
 ## How it works with no keys
 
 | Part | Without keys (default) |

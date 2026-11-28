@@ -19,11 +19,13 @@ export default function DoctorPortal() {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [doctors, setDoctors] = useState<Omit<Doctor, "pinHash">[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [storage, setStorage] = useState("");
 
   const refresh = useCallback(async () => {
     const r = await fetch("/api/visits").then((x) => x.json());
     setVisits(r.visits);
     setDoctors(r.doctors);
+    setStorage(r.storage ?? "");
   }, []);
 
   useEffect(() => {
@@ -60,6 +62,11 @@ export default function DoctorPortal() {
           <button onClick={resetDemo} className="rounded border border-slate-300 px-2 py-1">Reset demo</button>
         </div>
       </header>
+      {storage === "temporary" && (
+        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900">
+          Hosted demo with temporary storage: visits can disappear or not reach this screen. For a reliable shared queue, connect Upstash Redis in Vercel (Storage tab), or run locally with <code>docker compose up</code>.
+        </p>
+      )}
 
       {alerts.map((v) => (
         <div key={v.id} role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3">
