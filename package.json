@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "eval": "tsx tests/eval/run-intake-eval.ts"
   },
   "dependencies": {
     "next": "16.4.6",

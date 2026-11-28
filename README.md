@@ -90,6 +90,18 @@ To record or replace clips:
 2. Record each phrase once. A green dot shows it is saved; ▶ plays it back.
 3. Commit the files in `public/audio/<lang>/`.
 
+## Accuracy (measured)
+
+Speech recognition often misspells Indian-language words (జువరం for జ్వరం, नुप्पि-style vowel slips, "fevar"). SwaVox matches symptoms on a consonant "skeleton" that ignores those slips, and when two symptoms compete for the same words the closer match wins. On a 177-answer test set in Telugu, Hindi and English (`tests/eval/`):
+
+| | Exact word lists | With fuzzy matching |
+|---|---|---|
+| Symptoms found (recall) | 39% | **97%** |
+| Correct when found (precision) | 100% | **100%** |
+| False alarms on no-symptom sentences (e.g. దగ్గర "near" vs దగ్గు "cough") | 0% | **0%** |
+
+Details and the remaining misses: [`tests/eval/RESULTS.md`](tests/eval/RESULTS.md). Re-run with `npm run eval`. The test set is hand-written plus real transcripts of our recordings, so treat it as a development benchmark, not a clinical validation.
+
 ## Tests
 
 ```bash

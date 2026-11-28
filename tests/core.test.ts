@@ -159,3 +159,26 @@ test("Consultation gist: yes/no, problems, duration and danger words, never a gu
   assert.match(gistOf("ఛాతీ లో నొప్పి ఉంది", lexFu("te")), /⚠ chest pain/);
   assert.match(gistOf("ఏదో చెప్పాను", lexFu("te")), /Not understood/);
 });
+
+// --- Fuzzy matching (speech-recognition spelling errors) ---
+import { hasTermFuzzy } from "../lib/extract";
+
+test("Fuzzy: catches recognition errors, not look-alike words", () => {
+  assert.ok(hasTermFuzzy("జువరమ్ తో పాటు చలి", "జ్వరం")); // real Whisper output
+  assert.ok(hasTermFuzzy("తల నుప్పి వస్తోంది", "తల నొప్పి"));
+  assert.ok(hasTermFuzzy("बुकार है", "बुखार"));
+  assert.ok(hasTermFuzzy("I have fevar", "fever"));
+  assert.ok(!hasTermFuzzy("దగ్గర్లో ఆసుపత్రి ఉందా", "దగ్గు")); // "near", not "cough"
+  assert.ok(!hasTermFuzzy("I could not come", "cold"));
+  assert.ok(!hasTermFuzzy("my week was busy", "weak"));
+  const hi = lex("hi");
+  assert.deepEqual(extractIntake({ problem: { text: "सिरदर्द है तीन दिन से" } }, hi).complaints.map((c) => c.en), ["headache"]); // not "cold"
+});
+
+test("Accuracy on the evaluation set stays high (tests/eval)", async () => {
+  const { score } = await import("./eval/score");
+  const s = score(true);
+  assert.ok(s.recall >= 0.9, `recall ${s.recall}`);
+  assert.ok(s.precision >= 0.97, `precision ${s.precision}`);
+  assert.equal(s.falseAlarmRate, 0);
+});

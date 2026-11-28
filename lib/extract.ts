@@ -17,6 +17,8 @@ export interface Lexicon {
   durationUnits: { unit: string; prefixes: string[] }[];
   numbers: Record<string, number>;
   relativeDurations: { terms: string[]; value: number; unit: string }[];
+  /** Words that look like a symptom to fuzzy matching but are not (e.g. దగ్గర "near" vs దగ్గు "cough"). */
+  fuzzyExclude?: string[];
   /** From locales/<lang>/followups.json, when present. */
   followUps?: FollowUps;
 }
@@ -77,13 +79,118 @@ export function hasTerm(text: string, term: string): boolean {
   return squash(text).includes(squash(term));
 }
 
-export function findTerms(text: string, groups: TermGroup[]): Match[] {
-  const out: Match[] = [];
-  for (const g of groups) {
-    const t = g.terms.find((term) => hasTerm(text, term));
-    if (t && !out.some((m) => m.en === g.en)) out.push({ en: g.en, matched: t });
+/* ---------- fuzzy matching (speech-recognition spelling errors) ---------- */
+
+// Letters speech recognition often swaps (aspirated/plain, retroflex/dental, ళ/ల …) fold to one.
+const FOLD: Record<string, string> = {
+  ళ: "ల", ఱ: "ర", ణ: "న", ఛ: "చ", ఖ: "క", ఘ: "గ", ఝ: "జ", ఠ: "త", ట: "త", ఢ: "ద", డ: "ద", థ: "త", ధ: "ద", ఫ: "ప", భ: "బ", శ: "స", ష: "స",
+  ఆ: "అ", ఈ: "ఇ", ఊ: "ఉ", ఏ: "ఎ", ఓ: "ఒ",
+  ख: "क", घ: "ग", छ: "च", झ: "ज", ठ: "त", ट: "त", ढ: "द", ड: "द", थ: "त", ध: "द", फ: "प", भ: "ब", श: "स", ष: "स", ण: "न",
+  आ: "अ", ई: "इ", ऊ: "उ", ऐ: "ए", औ: "ओ",
+};
+// Vowel signs, virama, anusvara/visarga/candrabindu, nukta: dropped.
+const MARKS = /[\u0C00-\u0C03\u0C3C\u0C3E-\u0C56\u0C62\u0C63\u0900-\u0903\u093A-\u094F\u0962\u0963\u200C\u200D]/g;
+
+/** Consonant skeleton of Indic text: no vowel signs, folded letters, doubled letters collapsed. */
+export function skeleton(s: string): string {
+  const folded = [...squash(s).normalize("NFD").replace(MARKS, "")].map((c) => FOLD[c] ?? c).join("");
+  return folded.replace(/(.)\1+/gu, "$1");
+}
+
+/** Optimal-string-alignment distance (edits incl. one adjacent swap), capped at 3. */
+function editDistance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+/** One heard English word vs one word-list word: short words must be exact (could ≠ cold, week ≠ weak). */
+function closeWord(heard: string, want: string): boolean {
+  if (heard === want) return true;
+  const d = editDistance(heard, want);
+  if (want.length >= 9) return d <= 2;
+  if (want.length >= 5) return d <= 1;
+  // 4 letters: only an adjacent swap (pian → pain)
+  return want.length === 4 && heard.length === 4 && d === 1 && [...heard].sort().join("") === [...want].sort().join("");
+}
+
+type Hit = { quality: number; start: number; end: number };
+
+/**
+ * Best place the term occurs in the tokens, allowing speech-recognition spelling errors.
+ * quality 3 = exact, 2 = same skeleton / close spelling, 1 = skeleton plus a short ending.
+ */
+function matchTerm(tokens: string[], term: string, exclude: string[]): Hit | null {
+  const n = normalize(term).split(" ").length;
+  let best: Hit | null = null;
+  const take = (h: Hit) => {
+    if (!best || h.quality > best.quality) best = h;
+  };
+  if (isLatin(term)) {
+    const want = normalize(term).split(" ");
+    for (let k = 1; k <= n + 1; k++)
+      for (let i = 0; i + k <= tokens.length; i++)
+        if (hasTerm(tokens.slice(i, i + k).join(" "), term)) take({ quality: 3, start: i, end: i + k });
+    if (best) return best;
+    for (let i = 0; i + n <= tokens.length; i++) if (want.every((w, k) => closeWord(tokens[i + k], w))) take({ quality: 2, start: i, end: i + n });
+    return best;
   }
-  return out;
+  const exact = squash(term);
+  const want = skeleton(term);
+  for (let k = 1; k <= n + 1; k++) {
+    for (let i = 0; i + k <= tokens.length; i++) {
+      const raw = tokens.slice(i, i + k).join("");
+      if (squash(raw).includes(exact)) {
+        take({ quality: 3, start: i, end: i + k });
+        continue;
+      }
+      if (want.length < 2 || exclude.some((x) => squash(raw).startsWith(squash(x)))) continue;
+      const got = skeleton(raw);
+      // Same skeleton; or (longer terms) the term plus a short ending like తో/లో/గా attached to
+      // its last word. An ending is never a separate word, so spanning extra words needs an exact match.
+      if (got === want) take({ quality: 2, start: i, end: i + k });
+      else if (k <= n && want.length >= 3 && got.startsWith(want) && got.length - want.length <= 2) take({ quality: 1, start: i, end: i + k });
+    }
+  }
+  return best;
+}
+
+/** Does the text contain the term, allowing speech-recognition spelling errors? */
+export function hasTermFuzzy(text: string, term: string, exclude: string[] = []): boolean {
+  return hasTerm(text, term) || matchTerm(normalize(text).split(" ").filter(Boolean), term, exclude) !== null;
+}
+
+export function findTerms(text: string, groups: TermGroup[], fuzzy = false, exclude: string[] = []): Match[] {
+  if (!fuzzy) {
+    const out: Match[] = [];
+    for (const g of groups) {
+      const t = g.terms.find((term) => hasTerm(text, term));
+      if (t && !out.some((m) => m.en === g.en)) out.push({ en: g.en, matched: t });
+    }
+    return out;
+  }
+  // Fuzzy: each group's best hit; when two groups claim the same words, the closer match wins
+  // (e.g. "सिरदर्द" is headache exactly, not सर्दी "cold" plus an ending).
+  const tokens = normalize(text).split(" ").filter(Boolean);
+  const hits: (Hit & { en: string; matched: string })[] = [];
+  for (const g of groups) {
+    let best: (Hit & { matched: string }) | null = null;
+    for (const term of g.terms) {
+      const h = hasTerm(text, term) ? matchTerm(tokens, term, exclude) ?? { quality: 3, start: -1, end: -1 } : matchTerm(tokens, term, exclude);
+      if (h && (!best || h.quality > best.quality)) best = { ...h, matched: term };
+    }
+    if (best && !hits.some((m) => m.en === g.en)) hits.push({ ...best, en: g.en });
+  }
+  const overlaps = (a: Hit, b: Hit) => a.start >= 0 && b.start >= 0 && a.start < b.end && b.start < a.end;
+  return hits
+    .filter((h) => !hits.some((o) => o !== h && o.quality > h.quality && overlaps(o, h)))
+    .map(({ en, matched }) => ({ en, matched }));
 }
 
 function parseNumber(token: string, lex: Lexicon): number | null {
@@ -116,8 +223,9 @@ function listStatus(
   groups: TermGroup[],
   lex: Lexicon,
   genericWords: string[],
+  fuzzy = false,
 ): { status: ListStatus; items: Match[] } {
-  const items = findTerms(text, groups);
+  const items = findTerms(text, groups, fuzzy, lex.fuzzyExclude);
   if (items.length) return { status: "some", items };
   if (!text.trim()) return { status: "unknown", items };
   if (lex.negatives.some((n) => hasTerm(text, n))) return { status: "none", items };
@@ -161,23 +269,28 @@ function describeList(label: string, l: { status: ListStatus; items: Match[] }):
   return `${label}: not stated.`;
 }
 
-export function extractIntake(answers: Partial<Record<AnswerKey, Answer>>, lex: Lexicon): Summary {
+export function extractIntake(
+  answers: Partial<Record<AnswerKey, Answer>>,
+  lex: Lexicon,
+  { fuzzy = true }: { fuzzy?: boolean } = {},
+): Summary {
+  const find = (text: string, groups: TermGroup[]) => findTerms(text, groups, fuzzy, lex.fuzzyExclude);
   const problem = answers.problem?.text ?? "";
   const all = Object.values(answers).map((a) => a?.text ?? "").join(" . ");
 
-  const complaints = findTerms(problem + " . " + (answers.duration?.text ?? ""), lex.symptoms);
+  const complaints = find(problem + " . " + (answers.duration?.text ?? ""), lex.symptoms);
   const duration = findDuration(problem, lex) ?? findDuration(answers.duration?.text ?? "", lex);
 
   // The problem answer can already mention medicines ("I take BP tablets").
-  const medsFromProblem = findTerms(problem, lex.medicines);
+  const medsFromProblem = find(problem, lex.medicines);
   const medicines = medsFromProblem.length && !answers.medicines
     ? { status: "some" as const, items: medsFromProblem }
-    : listStatus(answers.medicines?.text ?? "", lex.medicines, lex, lex.medicineWords);
-  const allergies = listStatus(answers.allergies?.text ?? "", lex.allergyTerms, lex, ["allergy", "అలర్జీ", "एलर्जी"]);
+    : listStatus(answers.medicines?.text ?? "", lex.medicines, lex, lex.medicineWords, fuzzy);
+  const allergies = listStatus(answers.allergies?.text ?? "", lex.allergyTerms, lex, ["allergy", "అలర్జీ", "एलर्जी"], fuzzy);
   // "I have an allergy" with nothing recognisable is still a yes the doctor must see.
   if (allergies.status === "some" && !allergies.items.length) allergies.items.push({ en: "yes (see patient's words)", matched: "" });
 
-  const dangerSigns = findTerms(all, lex.dangerSigns);
+  const dangerSigns = find(all, lex.dangerSigns);
 
   const questions = followUpsFor(complaints, lex.followUps);
   const followUps: FollowUpAnswer[] = [];
@@ -221,11 +334,12 @@ export function gistOf(text: string, lex: Lexicon): string {
     const yn = readYesNo(text, lex.followUps);
     if (yn !== "unclear") parts.push(yn === "yes" ? "Yes" : "No");
   }
-  for (const c of findTerms(text, lex.symptoms)) parts.push(c.en);
+  const find = (groups: TermGroup[]) => findTerms(text, groups, true, lex.fuzzyExclude);
+  for (const c of find(lex.symptoms)) parts.push(c.en);
   const d = findDuration(text, lex);
   if (d) parts.push(plural(d.value, d.unit));
-  for (const m of findTerms(text, lex.medicines)) parts.push(m.en);
-  for (const dg of findTerms(text, lex.dangerSigns)) {
+  for (const m of find(lex.medicines)) parts.push(m.en);
+  for (const dg of find(lex.dangerSigns)) {
     const i = parts.indexOf(dg.en);
     if (i >= 0) parts[i] = `⚠ ${dg.en}`;
     else parts.push(`⚠ ${dg.en}`);
