@@ -44,7 +44,7 @@ Demo doctor PIN: **1234**.
 | Part | Without keys (default) |
 |---|---|
 | Speech to text | The browser's speech recognition (`te-IN`, `hi-IN`, `en-IN`). Needs Chrome or Edge and an internet connection. |
-| Text to speech | Recorded clips in `public/audio/<lang>/` when present, otherwise the browser's voices. Many desktop PCs have no Telugu voice, so record the clips at `/record`. Chrome on Android has Telugu built in. |
+| Text to speech | Recorded clips in `public/audio/<lang>/` when present, otherwise the browser's voices. Telugu uses the team's recorded clips, since many desktop PCs have no Telugu voice. Chrome on Android has Telugu built in. |
 | Understanding | Rule-based matching against word lists in `locales/<lang>/lexicon.json`: Telugu script, romanised and English code-mixed forms. |
 | Patient-language prescription | Fixed phrase templates (`locales/<lang>/rx.json`). Medicine names stay in English, the way patients hear them. |
 | Storage | One JSON file (`data/db.json`) in a Docker volume. No database server. |
@@ -64,11 +64,15 @@ Copy `locales/hi/` to `locales/<code>/`, for example `ta` for Tamil, and transla
 
 The new language appears on the kiosk automatically.
 
-## Record the Telugu voice clips (team)
+## Voice clips
 
-1. Run `npm run dev` and open http://localhost:3000/record.
-2. Record each phrase once.
-3. Commit the files in `public/audio/te/`. The Docker image then speaks Telugu on any PC.
+All 61 Telugu phrases are recorded by a team member and included in `public/audio/te/`, so the kiosk speaks Telugu on any PC, even without a Telugu text-to-speech voice. Hindi and English fall back to the browser's voices until their clips are added.
+
+To record or replace clips:
+
+1. Run `npm run dev` (or `ALLOW_CLIP_UPLOAD=1 npm start`) and open http://localhost:3000/record.
+2. Record each phrase once. A green dot shows it is saved; ▶ plays it back.
+3. Commit the files in `public/audio/<lang>/`.
 
 ## Tests
 
