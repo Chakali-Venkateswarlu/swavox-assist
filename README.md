@@ -26,6 +26,8 @@ Without Docker: `npm install && npm run dev`.
 | 4 | Doctor | Dictates the prescription in English, checks the fields and what the patient will hear, then **signs with a PIN**. The note becomes read-only and gets a SHA-256 hash. |
 | 5 | Patient | The kiosk switches to the prescription: big medicine cards (☀️ 🌤️ 🌙, before or after food, days) and a ▶ button that **speaks it in Telugu**. |
 
+**Consultation (doctor ↔ patient, one shared screen).** In the doctor portal, the doctor picks a ready question (spoken in the patient's language in the team's recorded voice) or presses *Doctor speaks*; the patient answers with *Patient speaks*. The doctor sees the patient's words and what SwaVox understood (yes/no, problems, how long, ⚠ danger words). With a `SARVAM_API_KEY`, free speech is translated both ways; without it the screen shows "key not set" and the question list still works. The conversation is saved with the visit.
+
 **Demo mode** (a checkbox on the kiosk, and the "Demo dictation" button for the doctor) fills in scripted answers. The whole flow then works without a microphone, for example in a noisy hall.
 
 Demo doctor PIN: **1234**.
@@ -56,7 +58,7 @@ Without Redis the hosted app still runs, but storage is temporary and the doctor
 | Patient-language prescription | Fixed phrase templates (`locales/<lang>/rx.json`). Medicine names stay in English, the way patients hear them. |
 | Storage | One JSON file (`data/db.json`) in a Docker volume. No database server. |
 
-Sarvam AI and an LLM are planned as optional upgrades, through `SARVAM_API_KEY` and `ANTHROPIC_API_KEY` (see `.env.example`). They are not wired up yet.
+Optional: `SARVAM_API_KEY` (see `.env.example`) turns on free-speech translation in the consultation via Sarvam AI. Nothing else needs a key.
 
 ## Add a language without changing code
 

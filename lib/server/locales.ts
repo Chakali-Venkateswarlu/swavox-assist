@@ -33,7 +33,7 @@ export async function getClientLocale(lang: string): Promise<ClientLocale> {
     readJson<ClientLocale["demo"]>(lang, "demo.json"),
     getFollowUps(lang),
   ]);
-  return { meta, prompts, rx, demo, followUps: (fu?.questions ?? []).map((q) => ({ id: q.id, ask: q.ask })) };
+  return { meta, prompts, rx, demo, followUps: (fu?.questions ?? []).map((q) => ({ id: q.id, ask: q.ask, en: q.en, for: q.for })) };
 }
 
 export async function getLexicon(lang: string): Promise<Lexicon> {

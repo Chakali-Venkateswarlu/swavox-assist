@@ -149,3 +149,13 @@ test("Follow-ups: every question belongs to a known symptom in the same language
     for (const q of L.followUps.questions) assert.ok(symptoms.has(q.for), `${l}: ${q.id} is for unknown symptom "${q.for}"`);
   }
 });
+
+// --- Consultation: no-key reading of a free patient reply ---
+import { gistOf } from "../lib/extract";
+
+test("Consultation gist: yes/no, problems, duration and danger words, never a guess", () => {
+  assert.equal(gistOf("అవును, మూడు రోజుల నుండి జ్వరం", lexFu("te")), "Yes · fever · 3 days");
+  assert.equal(gistOf("లేదు", lexFu("te")), "No");
+  assert.match(gistOf("ఛాతీ లో నొప్పి ఉంది", lexFu("te")), /⚠ chest pain/);
+  assert.match(gistOf("ఏదో చెప్పాను", lexFu("te")), /Not understood/);
+});

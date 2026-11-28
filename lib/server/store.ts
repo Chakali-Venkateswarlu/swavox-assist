@@ -5,7 +5,7 @@
 import { createHash, randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
-import type { Doctor, Note, Signature, Visit } from "../types";
+import type { Doctor, Note, Signature, Turn, Visit } from "../types";
 
 interface Db {
   doctors: Doctor[];
@@ -126,6 +126,17 @@ export function acknowledgeAlert(id: string): Promise<Visit | undefined> {
     const v = db.visits.find((x) => x.id === id);
     if (v) v.alert = { active: false, acknowledgedAt: new Date().toISOString() };
     return v;
+  });
+}
+
+export function addTurn(id: string, turn: Omit<Turn, "id" | "at">): Promise<Turn | undefined> {
+  return mutate((db) => {
+    const v = db.visits.find((x) => x.id === id);
+    if (!v) return undefined;
+    const t: Turn = { ...turn, id: randomUUID(), at: new Date().toISOString() };
+    (v.conversation ??= []).push(t);
+    if (v.conversation.length > 200) v.conversation.shift();
+    return t;
   });
 }
 

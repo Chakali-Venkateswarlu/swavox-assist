@@ -7,6 +7,8 @@ services:
     # No keys needed. Optional settings are read from your shell or a .env file if present.
     environment:
       - DEMO_DOCTOR_PIN=${DEMO_DOCTOR_PIN:-1234}
+      # Optional: free-speech translation in the consultation. Without it: "key not set".
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
     volumes:
       - swavox-data:/app/data
     restart: unless-stopped

@@ -210,3 +210,25 @@ export function extractIntake(answers: Partial<Record<AnswerKey, Answer>>, lex: 
 
   return { complaints, duration, medicines, allergies, dangerSigns, followUps, missing, englishSummary };
 }
+
+/**
+ * No-key reading of one free answer in a consultation: yes/no, problems, how long and
+ * danger words, in English for the doctor. Says only what was matched; never guesses.
+ */
+export function gistOf(text: string, lex: Lexicon): string {
+  const parts: string[] = [];
+  if (lex.followUps) {
+    const yn = readYesNo(text, lex.followUps);
+    if (yn !== "unclear") parts.push(yn === "yes" ? "Yes" : "No");
+  }
+  for (const c of findTerms(text, lex.symptoms)) parts.push(c.en);
+  const d = findDuration(text, lex);
+  if (d) parts.push(plural(d.value, d.unit));
+  for (const m of findTerms(text, lex.medicines)) parts.push(m.en);
+  for (const dg of findTerms(text, lex.dangerSigns)) {
+    const i = parts.indexOf(dg.en);
+    if (i >= 0) parts[i] = `⚠ ${dg.en}`;
+    else parts.push(`⚠ ${dg.en}`);
+  }
+  return parts.length ? parts.join(" · ") : "Not understood without translation (see the patient's words)";
+}

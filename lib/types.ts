@@ -83,6 +83,22 @@ export interface Visit {
   status: "waiting" | "signed";
   note?: Note;
   signature?: Signature;
+  /** Doctor–patient consultation, turn by turn. Not part of the signed note. */
+  conversation?: Turn[];
+}
+
+export interface Turn {
+  id: string;
+  who: "doctor" | "patient";
+  /** Language the words were spoken in. */
+  lang: string;
+  text: string;
+  /** The same words in the other person's language (question bank or AI translation). */
+  translation?: string;
+  /** No-key reading of a patient reply: yes/no, problems, how long, danger words. */
+  gist?: string;
+  source: "bank" | "speech";
+  at: string;
 }
 
 export interface LocaleMeta {
@@ -110,5 +126,5 @@ export interface ClientLocale {
   rx: RxPhrases;
   demo: { patient: Partial<Record<AnswerKey, string>>; followUpDefault?: string };
   /** Problem-specific follow-up questions as spoken to the patient. */
-  followUps: { id: string; ask: string }[];
+  followUps: { id: string; ask: string; en: string; for: string }[];
 }

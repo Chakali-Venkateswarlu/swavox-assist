@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { listen, listenErrorMessage, speak, stopSpeaking, type Listening } from "@/lib/client/voice";
 import { buildRxSegments, parsePrescription } from "@/lib/rx";
 import type { CoreKey, Doctor, Note, RxItem, TimeOfDay, Visit } from "@/lib/types";
+import { Consultation } from "@/components/Consultation";
 import { SafetyNote, useLocale } from "@/components/ui";
 
 const DEMO_DICTATION =
@@ -212,6 +213,8 @@ function VisitPanel({ visit, doctor, onSigned }: { visit: Visit; doctor?: Omit<D
           </dl>
         </details>
       </div>
+
+      {locale && <Consultation visit={visit} locale={locale} onChange={onSigned} />}
 
       <div className="rounded-xl border bg-white p-4">
         <h3 className="text-lg font-semibold">Prescription</h3>
