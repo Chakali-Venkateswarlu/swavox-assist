@@ -75,8 +75,28 @@ async function save(db: Db) {
   }
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tmp = `${FILE}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(db, null, 2));
-  await fs.rename(tmp, FILE);
+  const json = JSON.stringify(db, null, 2);
+  await fs.writeFile(tmp, json);
+  // On Windows the rename can fail briefly (EPERM/EBUSY) while antivirus or an editor has
+  // db.json open: retry, then fall back to writing the file directly.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await fs.rename(tmp, FILE);
+      break;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if ((code === "EPERM" || code === "EBUSY" || code === "EACCES") && attempt < 5) {
+        await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
+        continue;
+      }
+      if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
+        await fs.writeFile(FILE, json);
+        await fs.rm(tmp, { force: true });
+        break;
+      }
+      throw e;
+    }
+  }
   cacheMtime = (await fs.stat(FILE)).mtimeMs;
 }
 

@@ -14,7 +14,9 @@ docker compose up --build
 
 Open **http://localhost:3000** in **Chrome or Edge**.
 
-Without Docker: `npm install && npm run dev`.
+Without Docker: `npm install && npm run build && npm start`.
+
+**Windows:** double-click `start-windows.bat` (uses Docker Desktop if it is running, otherwise Node.js 22). To build the Android app, double-click `build-apk-windows.bat`.
 
 ## Two apps, one server
 
