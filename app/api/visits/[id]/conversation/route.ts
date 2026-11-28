@@ -1,6 +1,6 @@
 import { gistOf } from "@/lib/extract";
 import { getLexicon, isLangCode } from "@/lib/server/locales";
-import { aiEnabled, translate } from "@/lib/server/sarvam";
+import { aiStatus, translateText } from "@/lib/server/ai";
 import { addTurn, getVisit } from "@/lib/server/store";
 
 // Adds one turn of the doctor–patient consultation to the visit.
@@ -19,8 +19,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let gist: string | undefined;
   if (who === "patient") {
     gist = gistOf(text, await getLexicon(lang));
-    if (!translation && aiEnabled() && lang !== "en") {
-      translation = await translate(text, lang, "en").catch((e) => (console.error(e), undefined));
+    if (!translation && lang !== "en" && (await aiStatus()).translation) {
+      translation = await translateText(text, lang, "en").catch((e) => (console.error(e), undefined));
     }
   }
   const turn = await addTurn(id, { who, lang, text, translation, gist, source: b.source === "bank" ? "bank" : "speech" });

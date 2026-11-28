@@ -7,3 +7,4 @@ data
 !.env.example
 npm-debug.log*
 mobile
+translator

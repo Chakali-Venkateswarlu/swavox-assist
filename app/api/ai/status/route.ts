@@ -1,5 +1,5 @@
-import { aiEnabled } from "@/lib/server/sarvam";
+import { aiStatus } from "@/lib/server/ai";
 
-export function GET() {
-  return Response.json({ translation: aiEnabled(), provider: aiEnabled() ? "Sarvam AI" : null });
+export async function GET() {
+  return Response.json(await aiStatus());
 }

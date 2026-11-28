@@ -9,8 +9,20 @@ services:
       - DEMO_DOCTOR_PIN=${DEMO_DOCTOR_PIN:-1234}
       # Optional: free-speech translation in the consultation. Without it: "key not set".
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      # Used only when started with --profile ai (otherwise ignored).
+      - TRANSLATOR_URL=http://translator:8000
     volumes:
       - swavox-data:/app/data
+    restart: unless-stopped
+
+  # Optional local AI translator, no key: docker compose --profile ai up --build
+  # (downloads the NLLB-200 model once, about 5 GB; use TRANSLATOR_MODEL=facebook/nllb-200-distilled-600M on slow laptops)
+  translator:
+    profiles: ["ai"]
+    build:
+      context: ./translator
+      args:
+        TRANSLATOR_MODEL: ${TRANSLATOR_MODEL:-facebook/nllb-200-distilled-1.3B}
     restart: unless-stopped
 
 volumes:

@@ -90,6 +90,18 @@ To record or replace clips:
 2. Record each phrase once. A green dot shows it is saved; ▶ plays it back.
 3. Commit the files in `public/audio/<lang>/`.
 
+## Optional: local AI translation (no key)
+
+```bash
+docker compose --profile ai up --build
+```
+
+This adds a translator service running Meta's open **NLLB-200** model (distilled 1.3B; trained on 200 languages) on your own machine. The consultation then translates free speech Telugu/Hindi ⇄ English with **no API key and no cloud**. The first build downloads about 5 GB; on a laptop CPU each sentence takes a few seconds. On a slow laptop use the smaller model: `TRANSLATOR_MODEL=facebook/nllb-200-distilled-600M docker compose --profile ai up --build`.
+
+Order of preference: local translator → Sarvam AI (`SARVAM_API_KEY`) → "key not set" (the question list still works).
+
+Honest limits: English → Telugu/Hindi is good; Telugu → English is weaker (in our tests "ఆయాసం", *breathlessness*, came back as "tired"). So the doctor always sees three things for a patient reply: the patient's own words, the AI translation, and SwaVox's rule-based reading ("Understood: ⚠ breathlessness · 2 days"), which is measured below. NLLB-200's licence is CC-BY-NC-4.0 (non-commercial: fine for this prototype); a commercial pilot can swap in AI4Bharat's MIT-licensed IndicTrans2 (needs a free Hugging Face token).
+
 ## Accuracy (measured)
 
 Speech recognition often misspells Indian-language words (జువరం for జ్వరం, नुप्पि-style vowel slips, "fevar"). SwaVox matches symptoms on a consonant "skeleton" that ignores those slips, and when two symptoms compete for the same words the closer match wins. On a 177-answer test set in Telugu, Hindi and English (`tests/eval/`):

@@ -22,6 +22,8 @@ const CORE: { key: string; en: string }[] = [
 export function Consultation({ visit, locale, onChange }: { visit: Visit; locale: ClientLocale; onChange: () => void }) {
   const lang = locale.meta.code;
   const [ai, setAi] = useState<boolean | null>(null);
+  const [provider, setProvider] = useState("");
+  const [aiSpeech, setAiSpeech] = useState(false);
   const [listening, setListening] = useState<{ who: Turn["who"]; l: Listening } | null>(null);
   const [interim, setInterim] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,7 +34,14 @@ export function Consultation({ visit, locale, onChange }: { visit: Visit; locale
   const signed = visit.status === "signed";
 
   useEffect(() => {
-    fetch("/api/ai/status").then((r) => r.json()).then((s) => setAi(!!s.translation)).catch(() => setAi(false));
+    fetch("/api/ai/status")
+      .then((r) => r.json())
+      .then((s) => {
+        setAi(!!s.translation);
+        setProvider(s.provider ?? "");
+        setAiSpeech(!!s.speech);
+      })
+      .catch(() => setAi(false));
     return () => stopSpeaking();
   }, []);
   useEffect(() => endRef.current?.scrollIntoView({ block: "nearest" }), [turns.length]);
@@ -58,7 +67,7 @@ export function Consultation({ visit, locale, onChange }: { visit: Visit; locale
   /** Speak words to the patient: recorded clip, else browser voice, else Sarvam speech. */
   async function sayToPatient(text: string, clip?: string) {
     const seg: Seg = { text, lang, clip };
-    if (!clip && !(await voiceFor(lang)) && ai) {
+    if (!clip && !(await voiceFor(lang)) && aiSpeech) {
       const r = await fetch("/api/ai/speech", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang }) });
       if (r.ok) seg.audioUrl = URL.createObjectURL(await r.blob());
     }
@@ -83,7 +92,7 @@ export function Consultation({ visit, locale, onChange }: { visit: Visit; locale
 
   async function talk(who: Turn["who"]) {
     if (listening) return listening.l.stop();
-    if (who === "doctor" && !ai) return setError("Free speech translation: key not set (SARVAM_API_KEY). Use the question list instead.");
+    if (who === "doctor" && !ai) return setError("Free speech translation: key not set (start with docker compose --profile ai up, or set SARVAM_API_KEY). Use the question list instead.");
     setError("");
     const l = listen(who === "doctor" ? "en-IN" : locale.meta.speechCode, setInterim, false);
     setListening({ who, l });
@@ -119,7 +128,7 @@ export function Consultation({ visit, locale, onChange }: { visit: Visit; locale
         <h3 className="text-lg font-semibold">Consultation · doctor ↔ patient</h3>
         {ai !== null && (
           <span className={`rounded px-2 py-0.5 text-xs font-semibold ${ai ? "bg-teal-100 text-teal-900" : "bg-slate-100 text-slate-600"}`}>
-            {ai ? "Free speech translation: on (Sarvam AI)" : "Free speech translation: key not set · question list works"}
+            {ai ? `Free speech translation: on (${provider})` : "Free speech translation: key not set · question list works"}
           </span>
         )}
       </div>
@@ -171,7 +180,7 @@ export function Consultation({ visit, locale, onChange }: { visit: Visit; locale
               {listening?.who === "patient" ? "■ Stop" : `🎤 Patient speaks (${locale.meta.name})`}
             </button>
           </div>
-          <p className="text-xs text-slate-500">★ = questions about this patient&apos;s problems. SwaVox only carries words between you; it adds no advice.</p>
+          <p className="text-xs text-slate-500">★ = questions about this patient&apos;s problems. SwaVox only carries words between you; it adds no advice.{ai ? " AI translations can be wrong: confirm anything important with the patient." : ""}</p>
         </div>
       )}
       {error && <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">{error}</p>}
