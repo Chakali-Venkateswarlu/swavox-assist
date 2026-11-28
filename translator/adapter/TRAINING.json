@@ -1,0 +1,8 @@
+{
+ "base_model": "facebook/nllb-200-distilled-1.3B",
+ "pairs": 1561,
+ "epochs": 3,
+ "lr": 0.0002,
+ "rank": 16,
+ "data": "translator/train/data/train.jsonl (built by build_corpus.py)"
+}

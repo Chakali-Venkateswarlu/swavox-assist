@@ -5,23 +5,23 @@
 import { aiEnabled as sarvamEnabled, KeyNotSet, translate as sarvamTranslate } from "./sarvam";
 
 const LOCAL = (process.env.TRANSLATOR_URL || "").replace(/\/+$/, "");
-let health: { ok: boolean; at: number } | null = null;
+let health: { ok: boolean; adapter: boolean; at: number } | null = null;
 
 async function localAvailable(): Promise<boolean> {
   if (!LOCAL) return false;
   if (health && Date.now() - health.at < 15_000) return health.ok;
-  const ok = await fetch(`${LOCAL}/health`, { signal: AbortSignal.timeout(1500), cache: "no-store" })
-    .then((r) => r.ok)
-    .catch(() => false);
-  health = { ok, at: Date.now() };
-  return ok;
+  const h = await fetch(`${LOCAL}/health`, { signal: AbortSignal.timeout(1500), cache: "no-store" })
+    .then((r) => (r.ok ? (r.json() as Promise<{ medical_adapter?: boolean }>) : null))
+    .catch(() => null);
+  health = { ok: !!h, adapter: !!h?.medical_adapter, at: Date.now() };
+  return health.ok;
 }
 
 export async function aiStatus() {
   const local = await localAvailable();
   return {
     translation: local || sarvamEnabled(),
-    provider: local ? "Local AI (NLLB-200)" : sarvamEnabled() ? "Sarvam AI" : null,
+    provider: local ? (health?.adapter ? "Local AI: NLLB-200 + SwaVox medical adapter" : "Local AI: NLLB-200") : sarvamEnabled() ? "Sarvam AI" : null,
     // Spoken output for languages without a browser voice needs Sarvam.
     speech: sarvamEnabled(),
   };
@@ -43,7 +43,7 @@ export async function translateText(text: string, from: string, to: string): Pro
     } catch (e) {
       console.error("local translator unreachable:", e);
     }
-    health = { ok: false, at: Date.now() };
+    health = { ok: false, adapter: false, at: Date.now() };
   }
   if (sarvamEnabled()) return sarvamTranslate(text, from, to);
   throw new KeyNotSet();

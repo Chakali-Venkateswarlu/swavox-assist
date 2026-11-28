@@ -10,6 +10,7 @@ ARG TRANSLATOR_MODEL=facebook/nllb-200-distilled-1.3B
 ENV HF_HOME=/models TRANSLATOR_MODEL=${TRANSLATOR_MODEL}
 # Download the model at build time so the service starts offline and fast.
 RUN python -c "from transformers import AutoModelForSeq2SeqLM, AutoTokenizer as T; import os; m=os.environ['TRANSLATOR_MODEL']; T.from_pretrained(m); AutoModelForSeq2SeqLM.from_pretrained(m)"
+COPY adapter/ ./adapter/
 COPY app.py .
 EXPOSE 8000
 CMD ["python", "app.py"]

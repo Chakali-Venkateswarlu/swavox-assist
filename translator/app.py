@@ -21,8 +21,22 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"loading {MODEL} on {DEVICE} ...", flush=True)
 tokenizer = AutoTokenizer.from_pretrained(MODEL)
 model = AutoModelForSeq2SeqLM.from_pretrained(MODEL, dtype=torch.float16 if DEVICE == "cuda" else torch.float32).to(DEVICE).eval()
+
+# SwaVox medical LoRA adapter (trained by train/train_lora.py; results in train/RESULTS.md).
+# Used only with the base model it was trained on; USE_ADAPTER=0 turns it off.
+ADAPTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adapter")
+adapter_used = False
+if os.environ.get("USE_ADAPTER", "1") != "0" and os.path.exists(os.path.join(ADAPTER, "adapter_config.json")):
+    base = json.load(open(os.path.join(ADAPTER, "adapter_config.json"))).get("base_model_name_or_path")
+    if base == MODEL:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, ADAPTER).merge_and_unload().to(model.dtype).eval()
+        adapter_used = True
+    else:
+        print(f"adapter is for {base}, not {MODEL}: using the base model", flush=True)
 lock = threading.Lock()  # one generation at a time keeps memory predictable
-print("ready", flush=True)
+print(f"ready (medical adapter: {'on' if adapter_used else 'off'})", flush=True)
 
 
 def translate(text: str, src: str, tgt: str) -> str:
@@ -44,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path == "/health":
-            return self._send(200, {"ok": True, "model": MODEL, "device": DEVICE})
+            return self._send(200, {"ok": True, "model": MODEL, "device": DEVICE, "medical_adapter": adapter_used})
         self._send(404, {"error": "not found"})
 
     def do_POST(self) -> None:
