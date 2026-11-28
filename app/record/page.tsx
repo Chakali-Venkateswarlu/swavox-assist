@@ -111,7 +111,15 @@ export default function RecordClips() {
               <p className="font-mono text-xs text-slate-400">{c.key}</p>
             </div>
             {have[c.key] && (
-              <button onClick={() => new Audio(`/api/clips/${lang}/${have[c.key]}`).play()} className="rounded border px-2 py-1">▶</button>
+              <button
+                onClick={() => {
+                  setError("");
+                  new Audio(`/api/clips/${lang}/${have[c.key]}`).play().catch((e) => setError(`Could not play ${c.key}: ${e instanceof Error ? e.message : e}`));
+                }}
+                className="rounded border px-2 py-1"
+              >
+                ▶
+              </button>
             )}
             {recording === c.key ? (
               <button onClick={() => rec.current?.stop()} className="rounded bg-red-600 px-3 py-1 text-white">■ Stop</button>
